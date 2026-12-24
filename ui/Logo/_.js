@@ -4,4 +4,5 @@ import animate from './js/animate.js'
 import { poseMake } from './js/pose.js'
 import render from './js/render.js'
 
-export default (host) => Stage3d(host, poseMake, render, animate)
+export default (host, companion) =>
+  Stage3d(host, poseMake, render, animate, companion)

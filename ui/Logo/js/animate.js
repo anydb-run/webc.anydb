@@ -8,7 +8,7 @@ const ATTRACT = 'Attract',
   DISABLED = 'aria-disabled',
   LABEL = 'aria-label'
 
-export default (host, pose, draw) => {
+export default (host, pose, draw, hide) => {
   let attracted = false,
     interactive,
     wake = () => {}
@@ -46,6 +46,7 @@ export default (host, pose, draw) => {
       (ready, is_reduced) => {
         host.disabled = !ready || is_reduced
         if (host.disabled) {
+          hide?.()
           reset()
           stateSet(BUSY, false)
         }

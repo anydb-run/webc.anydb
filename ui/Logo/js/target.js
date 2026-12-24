@@ -1,3 +1,4 @@
+import { canvasSize } from '../../../ext/webc/wgpu/gpu.js'
 import targetMake from '../../../ext/webc/wgpu/target.js'
 import { DENSITY } from './mesh.js'
 import { FIELD, MARK, PIXEL, PULL, SPACING, SPAN } from './pose.js'
@@ -10,13 +11,7 @@ export default (device, context, format, pose) => {
     resize = (next, box) => {
       const width = (box ?? canvas.parentElement.getBoundingClientRect()).width
       if (!width) return false
-      const unit = width / MARK,
-        scale = Math.min(
-          DENSITY,
-          unit * Math.max(2, devicePixelRatio),
-          device.limits.maxTextureDimension2D / next
-        ),
-        size = Math.max(64, Math.round(next * scale))
+      const unit = width / MARK
       // Match the projection without changing the button or the logo's pixel density.
       if (next !== span) {
         span = next
@@ -24,8 +19,14 @@ export default (device, context, format, pose) => {
       }
       pose[PIXEL] = 1 / unit
       pose[SPACING] = Math.max(1.85, 3.6 / unit)
-      if (canvas.width !== size || canvas.height !== size)
-        canvas.width = canvas.height = size
+      canvasSize(
+        canvas,
+        device,
+        next,
+        next,
+        Math.min(DENSITY, unit * Math.max(2, devicePixelRatio)),
+        64
+      )
       return true
     }
   return [

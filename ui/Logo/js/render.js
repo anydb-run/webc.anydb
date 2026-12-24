@@ -107,6 +107,7 @@ export default async (device, canvas, pose) => {
       uniform.destroy()
       rayDrop()
       unconfigure()
-    }
+    },
+    drop
   ]
 }
