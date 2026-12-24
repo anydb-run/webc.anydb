@@ -11,5 +11,6 @@
 - [./skill/js.md](./skill/js.md)
 - [./skill/webc.md](./skill/webc.md)
 - [./skill/3d.md](./skill/3d.md)
+- [./skill/uiDoc.md](./skill/uiDoc.md)
 - [./skill/doc.md](./skill/doc.md)
 - [./skill/review.md](./skill/review.md)
