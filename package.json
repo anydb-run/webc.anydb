@@ -1,0 +1,39 @@
+{
+  "name": "@anydb/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "./init.js && webc hook install",
+    "dev": "webc dev",
+    "gen": "webc gen",
+    "link": "webc link",
+    "build": "webc site",
+    "dist": "./dist.js",
+    "preview": "webc site --preview",
+    "tran": "i18n-site",
+    "check": "knip",
+    "icon:sync": "bun ./tool/iconSync.js"
+  },
+  "devDependencies": {
+    "@1-/read": "^0.1.1",
+    "@3-/write": "^0.1.2",
+    "@i18n.site/s3up": "^0.1.3",
+    "@webc.site/3d": "link:../webc/pkg/3d",
+    "@webc.site/cli": "link:../webc/pkg/cli",
+    "@webc.site/compile": "link:../webc/pkg/compile",
+    "@webc.site/pugc": "link:../webc/pkg/pugc",
+    "@webc.site/rsbuild": "link:../webc/pkg/rsbuild",
+    "@webc.site/site": "link:../webc/pkg/site",
+    "knip": "^6.58.0",
+    "sharp": "^0.34.5",
+    "svgo": "^4.1.0"
+  },
+  "overrides": {
+    "@webc.site/3d": "link:../webc/pkg/3d",
+    "@webc.site/cli": "link:../webc/pkg/cli",
+    "@webc.site/compile": "link:../webc/pkg/compile",
+    "@webc.site/pugc": "link:../webc/pkg/pugc",
+    "@webc.site/rsbuild": "link:../webc/pkg/rsbuild",
+    "@webc.site/site": "link:../webc/pkg/site"
+  }
+}

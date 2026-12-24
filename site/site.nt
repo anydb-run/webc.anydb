@@ -1,0 +1,44 @@
+url: https://anydb.run
+name: AnyDB.run
+from: zh
+
+lang:
+  default: en
+  order:
+    - en
+    - zh
+
+li:
+  github: https://github.com/anydb-run/anydb
+  atomgit: https://atomgit.com/anydb/anydb
+
+style:
+  - @webc.site/site/style/base.styl
+  - style/theme.styl
+  - style/home.styl
+
+css:
+  - https://cdn.jsdmirror.com/npm/18s@0.2.26/_.css
+
+favicon:
+  theme: #2563EB
+
+nav:
+  index:
+    i18n: home
+    src: doc/{lang}/index.md
+    view: home
+  blog:
+    view: blog
+  about:
+    src: doc/{lang}/about.md
+
+route:
+  blog/{path}:
+    src: doc/{lang}/blog/{path}.md
+    view: blog
+    rss: blog
+    back:
+      out: blog
+      i18n: back_blog
+      mode: mob

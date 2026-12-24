@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "site/entry/app.js",
+    "test/*.test.js",
+    "site/view/*.js",
+    "ui/*/_.js",
+    "ui/*/bench.js",
+    "tool/*.js",
+    "res/gen.js"
+  ],
+  "project": [
+    "site/**/*.js",
+    "ui/**/*.js",
+    "tool/**/*.js",
+    "res/*.js",
+    "test/**/*.js"
+  ],
+  "ignoreDependencies": [
+    "@webc.site/3d",
+    "@webc.site/meta",
+    "@webc.site/compile",
+    "@webc.site/pugc",
+    "@webc.site/rsbuild"
+  ],
+  "ignoreBinaries": ["i18n-site"],
+  "ignoreIssues": {
+    "tool/lib/cookie.js": ["unresolved"]
+  },
+  "rules": {
+    "duplicates": "off"
+  }
+}

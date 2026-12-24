@@ -1,0 +1,8 @@
+// Keep the particle field inside the viewport on narrow desktops.
+.SiteMain:has(>.HomePage)
+  overflow-x clip
+
+.HomePage>.Hero
+  --hero-title 84px
+  --hero-title-sm clamp(40px, 15.25cqi, 66px)
+  --hero-spacing -4px
