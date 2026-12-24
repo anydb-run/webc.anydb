@@ -1,5 +1,5 @@
 import { STRIDE } from '../../../ext/webc/wgpu/gpu.js'
-import { TURN } from '../../../ext/webc/wgpu/math.js'
+import { TURN } from '../../../ext/webc/ease/_.js'
 import { QUAD } from './layer.js'
 
 // Model coordinates are half the units of res/src/logo.svg, with Y up.

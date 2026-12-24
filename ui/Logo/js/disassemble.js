@@ -1,5 +1,5 @@
 import { stackSet } from './assemble.js'
-import { progress, ramp, TURN } from '../../../ext/webc/wgpu/math.js'
+import { progress, ramp, TURN } from '../../../ext/webc/ease/_.js'
 import { ASSEMBLY_ANGLE, JOIN } from './timing.js'
 import {
   SPIN,

@@ -1,4 +1,4 @@
-import { follow, ramp } from '../../../ext/webc/wgpu/math.js'
+import { follow, ramp } from '../../../ext/webc/ease/_.js'
 import {
   CLOCK,
   HOVER,

@@ -2,7 +2,7 @@ import assemble from './assemble.js'
 import disassemble from './disassemble.js'
 import gravity from './gravity.js'
 import seed from './seed.js'
-import { ramp } from '../../../ext/webc/wgpu/math.js'
+import { ramp } from '../../../ext/webc/ease/_.js'
 import { EXPAND, SHEET, INK, TITLE_AGE } from './pose.js'
 import {
   acceleration,

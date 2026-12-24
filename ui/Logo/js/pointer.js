@@ -1,4 +1,4 @@
-import { $on, $point, $un } from '../../../ext/webc/dom/_.js'
+import { $on, $pointX, $pointY, $point, $un } from '../../../ext/webc/dom/_.js'
 import { pointDoc } from '../../../ext/webc/wgpu/point.js'
 import field from './field.js'
 
@@ -22,8 +22,8 @@ export default (host, aim, press, activate, wake) => {
       (rect, point, fresh) => {
         const safe = field(pose_ref, rect, view, point)
         if (!point) return
-        const x = (point.clientX - rect.left) / rect.width - 0.5,
-          y = (point.clientY - rect.top) / rect.height - 0.5,
+        const x = $pointX(rect, point) - 0.5,
+          y = $pointY(rect, point) - 0.5,
           tracking = point.pointerType !== TOUCH
         aim(x, y, tracking, tracking && host.matches(':hover'), fresh, safe)
       },

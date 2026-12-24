@@ -1,4 +1,4 @@
-import { follow, ramp } from '../../../ext/webc/wgpu/math.js'
+import { follow, ramp } from '../../../ext/webc/ease/_.js'
 import seedBeat from './seedBeat.js'
 import seedSwing from './seedSwing.js'
 import { CORE, EXPAND } from './pose.js'

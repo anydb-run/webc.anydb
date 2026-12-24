@@ -8,11 +8,10 @@
   --hero-inset 0.075
   --hero-ink #1b52c5
   --hero-edge #103d9f
-
-  // Align the ink, excluding the 9.6-unit margin on each side of the 128-unit mark.
-  @container hero (width > 652px)
-    .HomeLogo
-      translate calc(100% * var(--hero-inset)) 0
-
-      &:dir(rtl)
-        translate calc(-100% * var(--hero-inset)) 0
+  // Keep the drafting ruler inside the article card on desktop and clear of A on mobile.
+  --hero-mark-scale 0.78
+  --hero-mark-max 240px
+  --hero-mark-shift -14px
+  --hero-mob-gap 32px
+  --hero-mob-ratio 0.94
+  --hero-mob-mark-y -3px

@@ -1,4 +1,4 @@
-import { clamp, ramp, TURN } from '../../../ext/webc/wgpu/math.js'
+import { clamp, ramp, TURN } from '../../../ext/webc/ease/_.js'
 import { BLUR, DRIFT, LENS, ORBIT, PRESSURE, PULSE, SPIN } from './pose.js'
 import { ACCEL, BRAKE, MIN_BRAKE } from './timing.js'
 

@@ -1,4 +1,4 @@
-import { progress, ramp } from '../../../ext/webc/wgpu/math.js'
+import { progress, ramp } from '../../../ext/webc/ease/_.js'
 import {
   ASSEMBLY_ANGLE,
   INTRO,

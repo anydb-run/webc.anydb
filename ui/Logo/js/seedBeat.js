@@ -1,4 +1,4 @@
-import { TURN, ramp } from '../../../ext/webc/wgpu/math.js'
+import { TURN, ramp } from '../../../ext/webc/ease/_.js'
 import { CORE, RING, TICK, WAVE } from './pose.js'
 
 // All three radii turn together at zero velocity. Only the outward stroke

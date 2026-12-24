@@ -1,4 +1,4 @@
-import { progress } from '../../../ext/webc/wgpu/math.js'
+import form from '../../../ext/webc/Word3d/js/form.js'
 import {
   DENSITY,
   DEPTH,
@@ -6,7 +6,6 @@ import {
   CLOCK,
   ENERGY,
   HATCH,
-  FORM,
   PULL,
   PITCH,
   SWEEP,
@@ -36,7 +35,6 @@ export default (out, pose) => {
     cover = pose[COVER],
     lens = pose[LENS],
     age = pose[TITLE_AGE]
-  out[FORM] = progress(age, 0, 2.2)
   // One compression wave at the horizon, then only respond to the pointer.
   out[PULL] = 3.2 * lens * (1 - lens) + 0.84 * pose[GRAVITY]
   out[DUST] = pose[GRAVITY] * lens
@@ -48,5 +46,5 @@ export default (out, pose) => {
   out[ENERGY] = seed ? 0.28 * free : 0.68
   out[HATCH] = pose[PAPER]
   out[DENSITY] = lens
-  return progress(age, 1.08, 3.28)
+  return form(out, age, 2.2)
 }
