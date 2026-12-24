@@ -65,7 +65,7 @@ export default async (device, canvas, pose) => {
         seed = pose[CORE] > 0,
         screen = seed || pose[LENS] === 1,
         pass = begin(encoder, screen, force, rect)
-      if (!pass) return
+      if (!pass) return false
       queue.writeBuffer(uniform, 0, pose)
       if (screen) {
         flat(pass)

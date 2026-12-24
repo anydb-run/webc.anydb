@@ -1,11 +1,10 @@
 .HomeLogo
-  position relative
+  --stage-image url('./res/logo.svg')
   background none
   border 0
   padding 0
   color inherit
   opacity 1
-  aspect-ratio 1
 
   &:enabled[aria-disabled="false"]
     cursor pointer
@@ -17,31 +16,8 @@
     outline 2px solid var(--c-main)
     outline-offset 4px
 
-  // Give the first pen stroke time to replace the static fallback.
-  &:not(.Ready)::before
-    content ''
-    position absolute
-    inset 0
-    background url('./res/logo.svg') center / contain no-repeat
-
-    @media (prefers-reduced-motion no-preference)
-      animation LogoFallback 600ms step-end
-
-  canvas
-    position absolute
+  &>canvas
     // Leave space for dust outside the clickable mark.
     inset -50%
     width 200%
     height 200%
-    pointer-events none
-    visibility hidden
-
-  &.Ready canvas
-    visibility visible
-
-@keyframes LogoFallback
-  from
-    opacity 0
-
-  to
-    opacity 1

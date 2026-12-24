@@ -1,5 +1,5 @@
 import { $toggle, $un } from '../../../ext/webc/dom/_.js'
-import loop, { NEXT, STOP } from '../../../ext/webc/wgpu/loop.js'
+import loop, { NEXT, SKIP, STOP } from '../../../ext/webc/wgpu/loop.js'
 import pointer from './pointer.js'
 import motion, { BUSY } from './motion.js'
 import { HOVER } from './pose.js'
@@ -8,7 +8,7 @@ const ATTRACT = 'Attract',
   DISABLED = 'aria-disabled',
   LABEL = 'aria-label'
 
-export default (host, pose, draw, un) => {
+export default (host, pose, draw) => {
   let attracted = false,
     interactive,
     wake = () => {}
@@ -36,12 +36,7 @@ export default (host, pose, draw, un) => {
       const rect = locate(pose, force),
         moving = step(dt, reduced)
       stateSet(action(), !!pose[HOVER])
-      try {
-        draw(force, rect)
-      } catch {
-        un()
-        return STOP
-      }
+      if (!draw(force, rect)) return SKIP
       if (!moving) return STOP
       return delay() || NEXT
     },
@@ -49,9 +44,11 @@ export default (host, pose, draw, un) => {
       host,
       tick,
       (ready, is_reduced) => {
-        if (!ready || is_reduced) reset()
         host.disabled = !ready || is_reduced
-        if (!ready) stateSet(BUSY, false)
+        if (host.disabled) {
+          reset()
+          stateSet(BUSY, false)
+        }
       },
       (gap) => step(gap)
     )

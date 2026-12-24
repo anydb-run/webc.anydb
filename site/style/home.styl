@@ -3,6 +3,16 @@
   overflow-x clip
 
 .HomePage>.Hero
-  --hero-title 84px
-  --hero-title-sm clamp(40px, 15.25cqi, 66px)
-  --hero-spacing -4px
+  --hero-word url('../../ui/Logo/res/wordmark.svg')
+  --hero-aspect 46.264 / 14.046
+  --hero-inset 0.075
+  --hero-ink #1b52c5
+  --hero-edge #103d9f
+
+  // Align the ink, excluding the 9.6-unit margin on each side of the 128-unit mark.
+  @container hero (width > 652px)
+    .HomeLogo
+      translate calc(100% * var(--hero-inset)) 0
+
+      &:dir(rtl)
+        translate calc(-100% * var(--hero-inset)) 0

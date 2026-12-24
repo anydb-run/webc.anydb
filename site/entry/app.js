@@ -1,7 +1,10 @@
 import '../../ext/webc/Bg/_.js'
 import '../../ext/webc/Load/_.js'
 import '../../ext/webc/Btn/_.js'
-import '../../ext/webc/H1/_.js'
+// Load the static hero before the lazy animation module.
+import '../../ext/webc/Hero/_.js'
+import '../../ext/webc/Stage3d/_.styl'
+import '../../ui/Logo/_.styl'
 import '../../ext/webc/O/_.js'
 import '../../ext/webc/Back/_.js'
 import '../../ext/webc/DocGrid/_.js'

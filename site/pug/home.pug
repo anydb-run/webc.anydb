@@ -3,5 +3,5 @@
 - const about = nav_li.find((n) => n[0] === 'about')
 - const action_li = [blog && [blog[1], text.blog || 'Blog'], about && [about[1], text.about || 'About']].filter(Boolean)
 include _hero.pug
-  button.HomeLogo.HeroMark(type="button" disabled aria-label=text.logo_replay data-start=text.logo_start)
+  button.HomeLogo.Stage3d.HeroMark(type="button" disabled aria-label=text.logo_replay data-start=text.logo_start)
     canvas
