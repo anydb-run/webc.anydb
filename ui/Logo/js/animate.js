@@ -8,7 +8,7 @@ const ATTRACT = 'Attract',
   DISABLED = 'aria-disabled',
   LABEL = 'aria-label'
 
-export default (host, pose, draw, hide) => {
+export default (host, pose, draw, hide, connect) => {
   let attracted = false,
     interactive,
     wake = () => {}
@@ -32,13 +32,15 @@ export default (host, pose, draw, hide) => {
         $toggle(host, ATTRACT, attracted)
       }
     },
+    hover = connect?.(() => wake()),
     tick = (dt, reduced, force) => {
-      const rect = locate(pose, force),
+      const tracking = hover?.(dt),
+        rect = locate(pose, force),
         moving = step(dt, reduced)
       stateSet(action(), !!pose[HOVER])
       if (!draw(force, rect)) return SKIP
       if (!moving) return STOP
-      return delay() || NEXT
+      return tracking ? NEXT : delay() || NEXT
     },
     [loopWake, loopStop] = loop(
       host,

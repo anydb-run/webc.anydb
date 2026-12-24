@@ -3,7 +3,7 @@ import disassemble from './disassemble.js'
 import gravity from './gravity.js'
 import seed from './seed.js'
 import { ramp } from '../../../ext/webc/wgpu/math.js'
-import { EXPAND, SHEET, INK } from './pose.js'
+import { EXPAND, SHEET, INK, TITLE_AGE } from './pose.js'
 import {
   acceleration,
   brakeDistance,
@@ -30,6 +30,7 @@ const FIRST = 0,
 export default (pose) => {
   let state = FIRST,
     age = 0,
+    title_age = 0,
     duration = 0,
     speed = 0,
     angle = 0,
@@ -63,6 +64,7 @@ export default (pose) => {
       } else if (command === GROW) {
         held = false
         age = 0
+        if (state === WAIT) title_age = 0
         state = LAUNCH
       }
       return command
@@ -134,6 +136,8 @@ export default (pose) => {
         aim(0, 0, false)
         assemble(pose, INTRO)
       } else advance(dt)
+      title_age = reduced ? WAKE : Math.min(WAKE, title_age + dt)
+      pose[TITLE_AGE] = title_age
       update(dt, reduced)
       return !reduced
     }

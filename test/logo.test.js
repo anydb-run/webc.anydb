@@ -30,6 +30,7 @@ import {
   BEND_X,
   BEND_Y,
   LIFT,
+  TITLE_AGE,
   BLUR,
   DRAW,
   DRIFT,
@@ -143,7 +144,7 @@ test('every stopping angle converges on the same top view before folding', () =>
   const pose = poseMake(),
     [step, , replay, action] = motion(pose)
   step(START, false)
-  const drawing = pose.slice()
+  const drawing = pose.slice(0, TITLE_AGE)
   for (const elapsed of [1, 2, 4, 6, 9]) {
     step(INTRO - START + elapsed)
     expect(replay()).toBe(STOP)
@@ -157,7 +158,8 @@ test('every stopping angle converges on the same top view before folding', () =>
     expect(action()).toBe(GROW)
     expect(replay()).toBe(GROW)
     step(RELEASE)
-    expect(pose).toEqual(drawing)
+    expect(pose.slice(0, TITLE_AGE)).toEqual(drawing)
+    expect(pose[TITLE_AGE]).toBeCloseTo(RELEASE)
   }
 })
 

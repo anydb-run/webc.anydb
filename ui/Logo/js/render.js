@@ -9,6 +9,7 @@ import targetMake from './target.js'
 import code from './shader.wgsl.js'
 import {
   CORE,
+  TITLE_AGE,
   REVEAL,
   BLUR,
   HOVER,
@@ -45,7 +46,8 @@ export default async (device, canvas, pose) => {
     geometry = bufferMake(device, data.buffer, VERTEX | INDEX),
     index_offset = index_li.byteOffset,
     core_count = index_li.length - split,
-    uniform = bufferMake(device, pose, UNIFORM),
+    params = pose.subarray(0, TITLE_AGE),
+    uniform = bufferMake(device, params, UNIFORM),
     [ray, sampler, rayDrop] = rayBind(device),
     module = device.createShaderModule({ code }),
     entry_li = [
@@ -66,7 +68,7 @@ export default async (device, canvas, pose) => {
         screen = seed || pose[LENS] === 1,
         pass = begin(encoder, screen, force, rect)
       if (!pass) return false
-      queue.writeBuffer(uniform, 0, pose)
+      queue.writeBuffer(uniform, 0, params)
       if (screen) {
         flat(pass)
         if (seed) pass.draw(QUAD, 1, 0, GUIDE_ID)

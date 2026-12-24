@@ -52,7 +52,9 @@ export const YAW = 0,
   PLANE_Y = 53,
   STRETCH = 54,
   LIFT = 55,
+  // CPU-only elapsed time survives seed and assembly transitions.
+  TITLE_AGE = 56,
   SPAN = 128,
   FIELD = SPAN * 1.5,
   MARK = 64,
-  poseMake = () => new Float32Array(LIFT + 1)
+  poseMake = () => new Float32Array(TITLE_AGE + 1)
