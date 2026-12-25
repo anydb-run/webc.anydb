@@ -7,6 +7,23 @@ import { optimize } from 'svgo'
 import { MINIFY_DIR, SITE_ROOT, SRC_DIR } from './dir.js'
 
 const SVGO_OPT = { multipass: true },
+  SVGO_STYLE_OPT = {
+    multipass: true,
+    plugins: [
+      {
+        name: 'preset-default',
+        params: {
+          overrides: {
+            inlineStyles: false,
+            collapseGroups: false,
+            moveGroupAttrsToElems: false,
+            mergePaths: false
+          }
+        }
+      }
+    ]
+  },
+  svgoOptFor = (raw) => (raw.includes('<style') ? SVGO_STYLE_OPT : SVGO_OPT),
   SVG_RM = 0,
   SVG_OK = 1,
   relFromInput = (raw_path) => {
@@ -43,7 +60,7 @@ const SVGO_OPT = { multipass: true },
       return { kind: SVG_RM, out_path }
     }
     const raw = await read(src_path),
-      { data } = optimize(raw, { path: src_path, ...SVGO_OPT })
+      { data } = optimize(raw, { path: src_path, ...svgoOptFor(raw) })
     write(out_path, data.endsWith('\n') ? data : data + '\n')
     return {
       kind: SVG_OK,
