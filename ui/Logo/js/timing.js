@@ -1,11 +1,9 @@
-import { DRAFT_DURATION } from '../../../ext/webc/wgpu/draft.js'
-
 // Durations in seconds. Drawing cues run on their own elastic timeline.
 export const PLAN = 10.6,
   JOIN = 9.02,
   WAKE = 4.4,
-  SINGULARITY = 0.42,
-  SEED_DRAFT = SINGULARITY + DRAFT_DURATION,
+  SINGULARITY = 0.68,
+  SEED_DRAFT = SINGULARITY + 1.95,
   TITLE_DRAW = WAKE,
   BREATH = 4.8,
   RELEASE = 1.08,

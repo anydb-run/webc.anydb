@@ -28,19 +28,12 @@ import {
   WAVE,
   EXPAND,
   REVEAL,
-  BEND_X,
-  BEND_Y,
-  LIFT,
   SEED_OUTLINE,
   SEED_HATCH,
   SEED_EXTRUDE,
   SEED_FILL,
   SEED_BLOOM,
-  SEED_GLOW,
-  SEED_OFF_X,
-  SEED_OFF_Y,
-  SEED_VEL_X,
-  SEED_VEL_Y,
+  SEED_HOLLOW,
   TITLE_AGE,
   BLUR,
   DRAW,
@@ -491,7 +484,6 @@ test('the resting seed contracts as one and keeps its rhythm on hover', () => {
   const full = pose[RING]
   aim(0.1, 0, true, true, false)
   step(BREATH / 2)
-  expect(pose[BEND_X]).toBe(0)
   expect(pose[RING]).toBeLessThan(full * 0.8)
   const core = pose[CORE],
     tick = pose[TICK]
@@ -499,15 +491,10 @@ test('the resting seed contracts as one and keeps its rhythm on hover', () => {
   expect(tick).toBeLessThan(0.8)
   aim(0.1, 0, true, true, true)
   step(BREATH / 2)
-  expect(pose[BEND_X]).toBeGreaterThan(0)
   expect(pose[CORE]).toBeCloseTo(1, 5)
   expect(delay()).toBeGreaterThan(0)
   step(delay() + BREATH / 2)
   expect(pose[CORE]).toBeCloseTo(core, 5)
-  aim(1.2, 0, true, false, false)
-  step(0.6)
-  expect(pose[BEND_X] / pose[RING]).toBeGreaterThan(0.9)
-  expect(pose[LIFT]).toBeLessThan(0.01)
   press(true)
   step(0.1)
   press(false)
@@ -519,65 +506,11 @@ test('the resting seed contracts as one and keeps its rhythm on hover', () => {
   expect(pose[CORE]).toBeLessThan(1)
 })
 
-test('the flat seed tracks distant motion before and after entering the logo', () => {
-  for (const start of [motion, restingMotion]) {
-    const pose = poseMake(),
-      [step, aim] = start(pose)
-    aim(-8, 6, true, false)
-    step(0.4)
-    expect(pose[BEND_X]).toBeLessThan(-0.65)
-    expect(pose[BEND_Y]).toBeLessThan(-0.45)
-    expect(pose[LIFT]).toBe(0)
-    aim(0, 0, true)
-    step(0.45)
-    expect(pose[LIFT]).toBeGreaterThan(0.95)
-    aim(6, -8, true, false)
-    step(0.75)
-    expect(pose[BEND_X]).toBeGreaterThan(0.45)
-    expect(pose[BEND_Y]).toBeGreaterThan(0.6)
-    expect(pose[LIFT]).toBeLessThan(0.01)
-    aim(0, 0, false)
-    step(0.8)
-    expect(Math.hypot(pose[BEND_X], pose[BEND_Y])).toBeLessThan(0.001)
-  }
-})
-
-test('the seed moves inside its rim, springs back and only tilts on hover', () => {
-  const pose = poseMake(),
-    [step, aim, replay] = restingMotion(pose)
-  aim(0.58, -0.1, true)
-  step(0.3)
-  expect(pose[BEND_X]).toBeGreaterThan(0.5)
-  expect(pose[LIFT]).toBe(0)
-  aim(0.3, -0.2, true)
-  step(0.4)
-  expect(pose[LIFT]).toBeGreaterThan(0.9)
-  expect(pose[BEND_Y]).toBeGreaterThan(0)
-  aim(-0.46, 0.46, true)
-  step(0.01)
-  expect(pose[BEND_X]).toBeGreaterThan(0)
-  for (let i = 0; i < 30; ++i) {
-    step(1 / 60)
-    expect(Math.hypot(pose[BEND_X], pose[BEND_Y])).toBeLessThan(1.00001)
-  }
-  expect(pose[BEND_X]).toBeLessThan(0)
-  expect(pose[BEND_Y]).toBeLessThan(0)
-  aim(0, 0, false)
-  step(1)
-  expect(Math.hypot(pose[BEND_X], pose[BEND_Y], pose[LIFT])).toBeLessThan(0.001)
-  aim(0.2, 0.1, true)
-  step(0.4)
-  replay()
-  step(RELEASE)
-  expect(pose[LIFT] + Math.hypot(pose[BEND_X], pose[BEND_Y])).toBe(0)
-})
-
 test('only the black hole arrow needs the screen edge margin', () => {
   const pose = poseMake(),
     [step, aim, replay] = restingMotion(pose)
   aim(0.2, 0, true, true, true, false)
   step(0.5)
-  expect(pose[LIFT]).toBeGreaterThan(0.9)
   replay()
   step(INTRO + ACCEL)
   expect(pose[PULL]).toBeGreaterThan(0)
@@ -673,36 +606,23 @@ test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT an
   replay()
 })
 
-test('singularity blooms with overshoot, hops organically, and yields to pointer', () => {
+test('3px dot grows axes, then pops into a hollow ring cleanly without wobble', () => {
   const pose = poseMake(),
-    [step, aim] = motion(pose)
+    [step] = motion(pose)
   step(0)
-  expect(pose[SEED_BLOOM]).toBeLessThan(0.25)
-  expect(pose[SEED_GLOW]).toBe(1)
+  expect(pose[SEED_BLOOM]).toBe(0)
+  expect(pose[SEED_HOLLOW]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
-  let max_bloom = 0
-  for (let i = 1; i <= 25; ++i) {
-    step(SINGULARITY / 25)
-    max_bloom = Math.max(max_bloom, pose[SEED_BLOOM])
-  }
-  expect(max_bloom).toBeGreaterThan(1)
-  expect(pose[SEED_BLOOM]).toBeCloseTo(1, 1)
-  expect(pose[SEED_GLOW]).toBeLessThan(0.05)
+  // Mid-axes: progress has started while hollowing has not yet begun.
+  step(SINGULARITY * 0.32)
+  expect(pose[SEED_BLOOM]).toBeGreaterThan(0.2)
+  expect(pose[SEED_BLOOM]).toBeLessThan(0.4)
+  expect(pose[SEED_HOLLOW]).toBe(0)
+  expect(pose[SEED_OUTLINE]).toBe(0)
 
-  // Step past SEED_DRAFT to verify autonomous micro-hop and non-zero velocity stretch.
-  let max_vel = 0,
-    max_off = 0
-  for (let i = 0; i < 60; ++i) {
-    step(0.05)
-    max_vel = Math.max(max_vel, Math.hypot(pose[SEED_VEL_X], pose[SEED_VEL_Y]))
-    max_off = Math.max(max_off, Math.hypot(pose[SEED_OFF_X], pose[SEED_OFF_Y]))
-  }
-  expect(max_vel).toBeGreaterThan(0.5)
-  expect(max_off).toBeGreaterThan(0.12)
-
-  // Pointer hover smoothly yields autonomous offset to the user.
-  aim(0.2, 0, true, true, true)
-  for (let i = 0; i < 40; ++i) step(1 / 60)
-  expect(Math.hypot(pose[SEED_OFF_X], pose[SEED_OFF_Y])).toBeLessThan(0.02)
+  step(SINGULARITY * 0.68)
+  expect(pose[SEED_BLOOM]).toBe(1)
+  expect(pose[SEED_HOLLOW]).toBe(1)
+  expect(pose[SEED_OUTLINE]).toBe(1)
 })

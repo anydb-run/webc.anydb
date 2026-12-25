@@ -30,29 +30,25 @@ export default {
   mesh,
   stats: () => ({ ray_table: [WIDTH, HEIGHT, rayTable().byteLength] }),
   phases: [
-    { name: 'seed_point', t: 0.04 },
-    { name: 'seed_bloom', t: SINGULARITY * 0.68 },
-    {
-      name: 'seed_outline',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.25
-    },
+    { name: 'seed_point', t: 0.02 },
+    { name: 'seed_axes', t: SINGULARITY * 0.32 },
+    { name: 'seed_expand', t: SINGULARITY * 0.62 },
+    { name: 'seed_hollow', t: SINGULARITY * 0.96 },
     {
       name: 'seed_hatch',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.48
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.28
     },
     {
       name: 'seed_extrude',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.66
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.52
     },
     {
       name: 'seed_liquid',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.84
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.78
     },
-    { name: 'seed_hop', t: SEED_DRAFT + 0.24 },
     { name: 'seed', t: SEED_DRAFT },
     { name: 'seed_in', t: WAKE / 4 },
     { name: 'seed_wave', t: WAKE / 3 },
-    { name: 'seed_follow', t: SEED_DRAFT, ptr: [-3, 1] },
     { name: 'seed_hover', t: SEED_DRAFT, ptr: [0.36, -0.12] },
     { name: 'drafting', t: START + 1.2 },
     { name: 'extrude_wire', t: drawingTime((ICE_FRAME + COVER_START) / 2) },

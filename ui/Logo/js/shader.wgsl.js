@@ -46,10 +46,7 @@ struct Pose {
   bounds: vec4f,
   seed: vec4f,
   fold: vec4f,
-  plane: vec4f,
   seed_draft: vec4f,
-  seed_life: vec4f,
-  seed_vel: vec4f,
 }
 
 struct Vertex {

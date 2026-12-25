@@ -46,7 +46,7 @@ export default (pose) => {
       const distance = Math.hypot(x, y),
         inside = tracking && hover && Math.max(Math.abs(x), Math.abs(y)) <= 0.5
       look(x, y, distance, tracking, inside && safe)
-      if (state <= WAIT) sense(x, y, distance, tracking, inside, fresh)
+      if (state <= WAIT) sense(tracking, inside, fresh)
     },
     press = (down) => {
       if (action() !== GROW) return

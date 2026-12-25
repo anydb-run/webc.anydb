@@ -23,14 +23,12 @@ import {
   YAW
 } from '../../../ext/webc/wgpu/letter.js'
 import {
-  BEND_X,
   CORE,
   CLOCK as TIME,
   COVER,
   DRAW,
   EXPAND,
   LENS,
-  LIFT,
   OPEN,
   ICE,
   LOWER,
@@ -56,7 +54,7 @@ export default (out, pose) => {
   out[PULL] = 3.2 * lens * (1 - lens) + 0.84 * pose[GRAVITY]
   out[DUST] = pose[GRAVITY] * lens
   out[CLOCK] = out[DUST] ? pose[TIME] : 0
-  out[YAW] = 0.12 * pose[BEND_X] * pose[LIFT] + 0.058 * spread
+  out[YAW] = 0.058 * spread
   out[PITCH] = -0.22 * breath - 0.095 * spread
   out[DEPTH] = 1.7 * spread - 2.3 * breath
   out[SWEEP] = seed ? pose[WAVE] : cover
