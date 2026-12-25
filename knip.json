@@ -5,7 +5,7 @@
     "test/*.test.js",
     "site/view/*.js",
     "ui/*/_.js",
-    "ui/*/bench.js",
+    "ui/**/bench.js",
     "tool/*.js",
     "res/gen.js"
   ],

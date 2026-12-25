@@ -1,30 +1,47 @@
-import form from '../../../ext/webc/Word3d/js/form.js'
+import { progress, ramp } from '../../../ext/webc/ease/_.js'
+import {
+  TITLE_DRAW,
+  PAPER_START,
+  PAPER_FLOW_START,
+  PAPER_SPAN,
+  HUB_FRAME,
+  COVER_FRAME,
+  COVER_RIM,
+  COVER_START,
+  PAPER_END
+} from './timing.js'
+import assembly, { stack } from '../../../ext/webc/Word3d/js/assembly.js'
 import {
   DENSITY,
   DEPTH,
   DUST,
   CLOCK,
   ENERGY,
-  HATCH,
   PULL,
   PITCH,
   SWEEP,
   YAW
-} from '../../../ext/webc/Word3d/js/cue.js'
+} from '../../../ext/webc/wgpu/letter.js'
 import {
   BEND_X,
   CORE,
   CLOCK as TIME,
   COVER,
+  DRAW,
   EXPAND,
   LENS,
   LIFT,
   OPEN,
-  PAPER,
+  ICE,
+  LOWER,
+  COVER_WIRE,
   PULL as GRAVITY,
   TITLE_AGE,
   WAVE
 } from './pose.js'
+
+const HATCH_START = PAPER_START + PAPER_FLOW_START * PAPER_SPAN,
+  FRAME_END = progress(HUB_FRAME, COVER_FRAME, COVER_RIM)
 
 // Trace the blueprint, then let the cover fill it. The same tracks run backwards.
 export default (out, pose) => {
@@ -44,7 +61,11 @@ export default (out, pose) => {
   out[DEPTH] = 1.7 * spread - 2.3 * breath
   out[SWEEP] = seed ? pose[WAVE] : cover
   out[ENERGY] = seed ? 0.28 * free : 0.68
-  out[HATCH] = pose[PAPER]
   out[DENSITY] = lens
-  return form(out, age, 2.2)
+  // Use the blade gaps directly, including the staggered descent on return.
+  const paper = progress(pose[DRAW], HATCH_START, PAPER_END),
+    face = progress(pose[DRAW], HUB_FRAME, COVER_START),
+    frame = ramp(pose[COVER_WIRE], 0, FRAME_END)
+  stack(out, pose[LOWER], pose[ICE], spread, frame, cover)
+  return assembly(out, age / TITLE_DRAW, paper, face)
 }

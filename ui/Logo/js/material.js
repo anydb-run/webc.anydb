@@ -1,3 +1,5 @@
+import { HATCH_CUT } from './timing.js'
+
 export default /* wgsl */ `
 fn lineWidth(d: f32, width: f32, aa: f32) -> f32 {
   let w = max(0.001, aa);
@@ -40,20 +42,19 @@ fn lineWidth(d: f32, width: f32, aa: f32) -> f32 {
   var wall = face * vec3f(0.52, 0.62, 0.78);
   // The drawing distinguishes cut surfaces, solid faces and the section below.
   if (v.layer == 1u) {
-    let ice = mix(vec3f(0.94, 0.98, 1.), vec3f(0.54, 0.75, 1.), t);
-    face = mix(wall, ice, pose.ink);
-    wall = mix(wall, vec3f(0.28, 0.53, 0.91), pose.ink);
+    let tint = vec3f(0.1, 0.46, 1.);
+    face = mix(wall, spacerColor(tint, t, 0.), pose.ink);
+    wall = mix(wall, spacerColor(tint, t, 1.), pose.ink);
   } else if (v.layer == 2u) {
-    let slopeX = select(0.56, -0.56, v.blade % 2u == 1u);
-    let n = vec2f(slopeX, 0.83);
+    let n = hatchNormal(v.blade % 2u == 1u);
     let hatch = dot(p, n) / pose.spacing;
-    let aa = clamp((abs(dot(n, dx)) + abs(dot(n, dy))) / pose.spacing, 0.001, 0.5);
-    var stroke = 1. - smoothstep(0.09 - aa * 0.5, 0.09 + aa * 0.5, abs(fract(hatch) - 0.5));
+    let aa = (abs(dot(n, dx)) + abs(dot(n, dy))) / pose.spacing;
+    var stroke = hatchLine(hatch, aa, 0.09);
     if (pose.fold.w > 0.) {
       // Neighbouring hatch lines retract in order, along their tangents.
       let row = floor(hatch) * pose.spacing;
       let along = dot(p, vec2f(n.y, -n.x));
-      stroke *= smoothstep(-pixel, pixel, (pose.time - 2.72) * 115. - row - 0.53 * along);
+      stroke *= smoothstep(-pixel, pixel, (pose.time - ${HATCH_CUT}) * 115. - row - 0.53 * along);
     }
     let paper = mix(vec3f(0.93, 0.97, 1.), INK, stroke * 0.84);
     face = mix(wall, paper, pose.ink);

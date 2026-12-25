@@ -1,18 +1,20 @@
+import join from '../../../ext/webc/wgpu/strip.js'
 import { STRIDE } from '../../../ext/webc/wgpu/gpu.js'
 import { TURN } from '../../../ext/webc/ease/_.js'
 import { QUAD } from './layer.js'
+import { MARK } from './pose.js'
 
 // Model coordinates are half the units of res/src/logo.svg, with Y up.
 export const SCALE = 512,
-  DENSITY = 8
+  DENSITY = 8,
+  TRACE_MAX = 32767
 
-const RESTART = 0xffff,
-  SEGMENT_COUNT = 48,
+const SEGMENT_COUNT = 48,
   QUAD_STEP = 4,
   ARC_STEP = 10,
   { cos, sin, atan2, hypot, round } = Math,
   polar = (r, a) => [r * cos(a), r * sin(a)],
-  logo = (x, y) => [(x - 64) / 2, (64 - y) / 2],
+  logo = (x, y) => [(x - MARK) / 2, (MARK - y) / 2],
   blade = () => {
     const path_li = [],
       line = (x, y) => path_li.push(logo(x, y)),
@@ -33,8 +35,8 @@ const RESTART = 0xffff,
     quad(78, 9.21, 77.04, 13.71)
     line(71.67, 38.96)
     quad(71.17, 41.31, 68.85, 40.7)
-    const start = atan2(64 - 40.7, 68.85 - 64),
-      end = atan2(64 - 49.79, 44.91 - 64)
+    const start = atan2(MARK - 40.7, 68.85 - MARK),
+      end = atan2(MARK - 49.79, 44.91 - MARK)
     for (let i = 1; i <= ARC_STEP; ++i) {
       const a = start + ((end - start) * i) / ARC_STEP
       path_li.push(polar(11.9, a))
@@ -52,7 +54,7 @@ export default () => {
   const outline = blade(),
     ring_count = outline.length + SEGMENT_COUNT + 2,
     vertex_count = 3 * ring_count + 2 + QUAD,
-    index_count = 6 * (ring_count + 1),
+    index_count = 6 * ring_count + 8,
     buffer = new ArrayBuffer(vertex_count * STRIDE + index_count * 2),
     data = new Int16Array(buffer, 0, vertex_count * 4),
     index_li = new Uint16Array(buffer, data.byteLength),
@@ -87,22 +89,21 @@ export default () => {
           x + (prev[3] + nx) * inset,
           y + (prev[4] + ny) * inset,
           0,
-          i === count ? 32767 : round((32767 * distance) / length)
+          i === count ? TRACE_MAX : round((TRACE_MAX * distance) / length)
         )
         index_li[cursor++] = first + i
         index_li[cursor++] = anchor
         prev = edge
       }
-      index_li[cursor++] = RESTART
       for (let z = -1; z >= -2; --z) {
         const base = pos / 4
+        cursor = join(index_li, base, cursor)
         for (let i = 0; i <= count; ++i) {
           const [x, y] = path_li[i % count]
           point(x, y, z, data[(first + i) * 4 + 3])
           index_li[cursor++] = base + i
           index_li[cursor++] = base + i - count - 1
         }
-        index_li[cursor++] = RESTART
       }
     }
   let pos = 0,

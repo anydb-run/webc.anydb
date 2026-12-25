@@ -1,8 +1,8 @@
+import { PEN } from '../../../ext/webc/wgpu/draft.js'
+
 export default /* wgsl */ `
 // Distances are measured on the drawing plane, independent of display density.
-fn pen(d: f32, width: f32, aa: f32) -> f32 {
-  return (1. - smoothstep(width - aa, width + aa, abs(d))) * min(1., 1.8 * width / aa);
-}
+${PEN}
 
 fn segment(p: vec2f, a: vec2f, b: vec2f, t: f32, aa: f32) -> f32 {
   let v = b - a;

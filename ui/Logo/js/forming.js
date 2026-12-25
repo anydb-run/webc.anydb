@@ -1,4 +1,9 @@
-import { EXTRUDE_START, EXTRUDE_END } from './timing.js'
+import {
+  EXTRUSION,
+  LIQUID_FILL,
+  MENISCUS
+} from '../../../ext/webc/wgpu/draft.js'
+import { PAPER_FLOW_START } from './timing.js'
 
 export default /* wgsl */ `
 // Paper has staggered strokes. All raised parts use independent wire tracks.
@@ -7,9 +12,9 @@ fn contour(part: u32, stage: f32) -> f32 {
 }
 
 // A traced perimeter grows a second rim and vertical construction lines.
-fn extrusion(stage: f32) -> f32 {
-  return smoothstep(${EXTRUDE_START}, ${EXTRUDE_END}, stage);
-}
+${EXTRUSION}
+${MENISCUS}
+${LIQUID_FILL}
 
 fn framework(v: Vertex, thickness: f32, aa: f32) -> f32 {
   if (v.edge <= 0.) { return 0.; }
@@ -36,7 +41,7 @@ fn reservoir(p: vec2f, fill: f32, thickness: f32) -> vec3f {
 fn hubWire(v: Vertex, mark: f32, aa: f32) -> vec4f {
   let wire = framework(v, THICKNESS.w, aa);
   let alpha = max(mark, wire * (1. - smoothstep(0.9, 1., v.stage)));
-  if (alpha < 0.002) { discard; }
+  if (alpha < ALPHA_EPS) { discard; }
   let tint = mix(INK, MARK_INK, smoothstep(0.5, 0.73, v.stage));
   return vec4f(tint, 1.) * alpha;
 }
@@ -44,24 +49,16 @@ fn hubWire(v: Vertex, mark: f32, aa: f32) -> vec4f {
 // The meniscus advances from the bore, with a small wave against the wall.
 fn injection(v: Vertex, solid: vec3f, thickness: f32, aa: f32) -> vec4f {
   let wire = framework(v, thickness, aa);
-  let flow = select(v.stage, smoothstep(0.49, 1., v.stage), v.layer == 2u);
+  let flow = select(v.stage, smoothstep(${PAPER_FLOW_START}, 1., v.stage), v.layer == 2u);
   if (flow <= 0.) {
-    if (wire < 0.002) { discard; }
+    if (wire < ALPHA_EPS) { discard; }
     return vec4f(INK, 1.) * wire;
   }
   let p = v.local;
   let radius = length(p);
-  let phase = flow * 8. - p.y * 0.48 + p.x * 0.26;
-  let wave = sin(phase) + 0.52 * sin(1.7 * phase + p.y * 0.9);
+  let wave = meniscus(p, flow);
   let depth = v.depth / max(0.1, thickness);
-  let offset = radius - 11.9;
   let front = flow * 27. - 2. + 0.52 * wave + depth * 0.78;
-  let distance = front - offset;
-  let liquid = smoothstep(-aa, aa, distance);
-  let edge = pen(distance - 0.24, 0.36, aa) * (1. - smoothstep(0.86, 1., flow));
-  let colour = mix(solid, vec3f(0.28, 0.84, 1.), 0.82 * edge);
-  let opacity = max(liquid, wire);
-  if (opacity < 0.002) { discard; }
-  return vec4f(mix(INK, colour, liquid), 1.) * opacity;
+  return liquidFill(solid, vec3f(0.28, 0.84, 1.), INK, wire, front - (radius - 11.9), flow, aa);
 }
 `

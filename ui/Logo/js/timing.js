@@ -1,7 +1,12 @@
+import { DRAFT_DURATION } from '../../../ext/webc/wgpu/draft.js'
+
 // Durations in seconds. Drawing cues run on their own elastic timeline.
 export const PLAN = 10.6,
   JOIN = 9.02,
   WAKE = 4.4,
+  SINGULARITY = 0.42,
+  SEED_DRAFT = SINGULARITY + DRAFT_DURATION,
+  TITLE_DRAW = WAKE,
   BREATH = 4.8,
   RELEASE = 1.08,
   START = WAKE + RELEASE,
@@ -15,6 +20,25 @@ export const PLAN = 10.6,
   UNDO = 15 - BRAKE,
   ASSEMBLY_ANGLE = 0.72
 
-// Fraction of a wire track spent raising the upper rim.
-export const EXTRUDE_START = 0.12,
-  EXTRUDE_END = 0.93
+// Drawing units, independent of wall-clock seconds during disassembly.
+export const PAPER_START = 0.98,
+  PAPER_STEP = 0.17,
+  PAPER_SPAN = 1.62,
+  PAPER_FLOW_START = 0.49,
+  PAPER_END = 3.15,
+  RISE_END = 4.22,
+  HATCH_CUT = 2.72,
+  TILT_BASE = 0.24,
+  ICE_FRAME = 3.16,
+  ICE_RIM = 4.38,
+  COVER_FRAME = 3.93,
+  COVER_RIM = 5.3,
+  HUB_FRAME = 4.69,
+  HUB_RIM = 6.05,
+  ICE_START = 3.9,
+  ICE_END = 5.53,
+  COVER_START = 5.21,
+  COVER_END = 7.1,
+  HUB_START = 7.22,
+  HUB_END = 8.87,
+  drawingTime = (age) => START + ((DRAW_END - START) * age) / JOIN

@@ -4,7 +4,19 @@ import motion from './js/motion.js'
 import { BOUNDS, FIELD, MARK, poseMake } from './js/pose.js'
 import { HEIGHT, rayTable, WIDTH } from './js/ray.js'
 import render from './js/render.js'
-import { BRAKE, INTRO, START, UNDO, WAKE } from './js/timing.js'
+import {
+  BRAKE,
+  INTRO,
+  SEED_DRAFT,
+  SINGULARITY,
+  START,
+  UNDO,
+  WAKE,
+  drawingTime,
+  ICE_FRAME,
+  COVER_START,
+  COVER_END
+} from './js/timing.js'
 
 const SIZE = 207
 
@@ -15,26 +27,36 @@ export default {
   shader: './js/shader.wgsl.js',
   poseMake,
   render,
-  stats: () => {
-    const [data, index_li, split] = mesh(),
-      rt = rayTable()
-    return {
-      vertices: data.length / 4,
-      indices: index_li.length,
-      split,
-      mesh_bytes: data.buffer.byteLength,
-      ray_table: [WIDTH, HEIGHT, rt.byteLength]
-    }
-  },
+  mesh,
+  stats: () => ({ ray_table: [WIDTH, HEIGHT, rayTable().byteLength] }),
   phases: [
-    { name: 'seed', t: 0 },
+    { name: 'seed_point', t: 0.04 },
+    { name: 'seed_bloom', t: SINGULARITY * 0.68 },
+    {
+      name: 'seed_outline',
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.25
+    },
+    {
+      name: 'seed_hatch',
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.48
+    },
+    {
+      name: 'seed_extrude',
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.66
+    },
+    {
+      name: 'seed_liquid',
+      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.84
+    },
+    { name: 'seed_hop', t: SEED_DRAFT + 0.24 },
+    { name: 'seed', t: SEED_DRAFT },
     { name: 'seed_in', t: WAKE / 4 },
     { name: 'seed_wave', t: WAKE / 3 },
-    { name: 'seed_follow', t: 0, ptr: [-3, 1] },
-    { name: 'seed_hover', t: 0, ptr: [0.36, -0.12] },
+    { name: 'seed_follow', t: SEED_DRAFT, ptr: [-3, 1] },
+    { name: 'seed_hover', t: SEED_DRAFT, ptr: [0.36, -0.12] },
     { name: 'drafting', t: START + 1.2 },
-    { name: 'extrude_wire', t: START + 6.5 },
-    { name: 'liquid_fill', t: START + 10.5 },
+    { name: 'extrude_wire', t: drawingTime((ICE_FRAME + COVER_START) / 2) },
+    { name: 'liquid_fill', t: drawingTime((COVER_START + COVER_END) / 2) },
     { name: 'closing', t: START + 16.0 },
     { name: 'spin_vortex', t: INTRO + 5.5 },
     { name: 'blackhole_idle', t: INTRO + 13.0 },

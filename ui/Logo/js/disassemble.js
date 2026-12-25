@@ -1,6 +1,15 @@
 import { stackSet } from './assemble.js'
 import { progress, ramp, TURN } from '../../../ext/webc/ease/_.js'
-import { ASSEMBLY_ANGLE, JOIN } from './timing.js'
+import {
+  ASSEMBLY_ANGLE,
+  HATCH_CUT,
+  ICE_FRAME,
+  JOIN,
+  PAPER_END,
+  PAPER_START,
+  RISE_END,
+  TILT_BASE
+} from './timing.js'
 import {
   SPIN,
   TILT,
@@ -27,14 +36,14 @@ export default (pose, time, stop) => {
   const delta = ASSEMBLY_ANGLE + (stop % TURN),
     shortest = delta - Math.round(delta / QUARTER) * QUARTER,
     align = ramp(time, 0.14, 1.88),
-    rise = 1 - ramp(time, 2.78, 4.22),
+    rise = 1 - ramp(time, 2.78, RISE_END),
     lift = ramp(time, 0.4, 2.08) * rise,
     age =
       JOIN -
-      (JOIN - 3.16) * ramp(time, 2.95, 4.2) -
+      (JOIN - ICE_FRAME) * ramp(time, 2.95, 4.2) -
       0.9 * progress(time, 4.2, 5.18) -
       1.28 * progress(time, 5.18, 6.56) -
-      0.98 * ramp(time, 6.56, 7.38)
+      PAPER_START * ramp(time, 6.56, 7.38)
   stackSet(
     pose,
     rise,
@@ -44,9 +53,9 @@ export default (pose, time, stop) => {
     ramp(time, 0.45, 2.12)
   )
   pose[SPIN] = ASSEMBLY_ANGLE - shortest * (1 - align)
-  pose[TILT] = (0.24 + 0.89 * align) * rise
+  pose[TILT] = (TILT_BASE + 0.89 * align) * rise
   pose[SHEET] = ramp(time, 0.18, 1.28)
-  pose[RULE] = ramp(time, 0.44, 2.14) * (1 - ramp(time, 2.72, 3.35))
+  pose[RULE] = ramp(time, 0.44, 2.14) * (1 - ramp(time, HATCH_CUT, 3.35))
   pose[INK] = ramp(time, 0.82, 1.92)
   pose[REVEAL] = ramp(time, 0, 0.94)
   pose[DRAW] = Math.max(0, age)
@@ -57,5 +66,5 @@ export default (pose, time, stop) => {
   pose[ICE] = 1 - ramp(time, 1.44, 3.18)
   pose[COVER] = 1 - ramp(time, 1.08, 2.92)
   pose[HUB] = 1 - ramp(time, 1.72, 3.28)
-  pose[PAPER] = ramp(age, 0.98, 3.15)
+  pose[PAPER] = ramp(age, PAPER_START, PAPER_END)
 }

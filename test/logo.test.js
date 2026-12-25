@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { EXTRUDE_START, EXTRUDE_END } from '../ext/webc/wgpu/draft.js'
 import field from '../ui/Logo/js/field.js'
 import mesh from '../ui/Logo/js/mesh.js'
 import { acceleration, brakeTime } from '../ui/Logo/js/spin.js'
@@ -11,10 +12,10 @@ import {
   UNDO,
   START,
   RELEASE,
+  SEED_DRAFT,
+  SINGULARITY,
   WAKE,
   FOLD,
-  EXTRUDE_START,
-  EXTRUDE_END,
   DRAW_END,
   CLOSED
 } from '../ui/Logo/js/timing.js'
@@ -30,6 +31,16 @@ import {
   BEND_X,
   BEND_Y,
   LIFT,
+  SEED_OUTLINE,
+  SEED_HATCH,
+  SEED_EXTRUDE,
+  SEED_FILL,
+  SEED_BLOOM,
+  SEED_GLOW,
+  SEED_OFF_X,
+  SEED_OFF_Y,
+  SEED_VEL_X,
+  SEED_VEL_Y,
   TITLE_AGE,
   BLUR,
   DRAW,
@@ -68,8 +79,8 @@ test('the blade and hub strips fit aligned WebGPU uploads', () => {
   expect(data.buffer).toBe(index_li.buffer)
   expect(data.byteLength).toBe(index_li.byteOffset)
   expect(index_li.byteLength % 4).toBe(0)
-  expect(index_li[split - 1]).toBe(0xffff)
-  expect(index_li.every((i) => i === 0xffff || i < guide)).toBe(true)
+  expect(split % 2).toBe(0)
+  expect(index_li.every((i) => i < guide)).toBe(true)
 })
 
 test('the drawing precedes extrusion and clears before rotation', () => {
@@ -613,4 +624,85 @@ test('the reveal leads material erosion, then the origin contracts without an em
   expect(pose[RING]).toBeGreaterThan(landing)
   expect(pose[WAVE]).toBe(0)
   expect(pose[EXPAND]).toBe(0)
+})
+
+test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT and completes on early launch', () => {
+  const pose = poseMake(),
+    [step, , replay] = motion(pose)
+  step(0)
+  expect(pose[SEED_OUTLINE]).toBe(0)
+  expect(pose[SEED_HATCH]).toBe(0)
+  expect(pose[SEED_EXTRUDE]).toBe(0)
+  expect(pose[SEED_FILL]).toBe(0)
+  let prev = [0, 0, 0, 0]
+  for (let i = 1; i <= 20; ++i) {
+    step(SEED_DRAFT / 20)
+    const cur = [
+      pose[SEED_OUTLINE],
+      pose[SEED_HATCH],
+      pose[SEED_EXTRUDE],
+      pose[SEED_FILL]
+    ]
+    for (let j = 0; j < 4; ++j) {
+      expect(cur[j]).toBeGreaterThanOrEqual(prev[j])
+      expect(cur[j]).toBeLessThanOrEqual(1)
+    }
+    prev = cur
+  }
+  expect(prev).toEqual([1, 1, 1, 1])
+
+  // Fold back into WAIT keeps seed_draft solid.
+  const waiting = poseMake(),
+    [waitStep] = restingMotion(waiting)
+  waitStep(0)
+  expect([
+    waiting[SEED_OUTLINE],
+    waiting[SEED_HATCH],
+    waiting[SEED_EXTRUDE],
+    waiting[SEED_FILL]
+  ]).toEqual([1, 1, 1, 1])
+
+  // Early tap launch finishes drafting smoothly before the blades appear.
+  const early = poseMake(),
+    [earlyStep, , earlyReplay] = motion(early)
+  earlyStep(0.1)
+  expect(earlyReplay()).toBe(GROW)
+  earlyStep(RELEASE * 0.6)
+  expect(early[SEED_FILL]).toBe(1)
+  expect(early[SEED_OUTLINE]).toBe(1)
+  replay()
+})
+
+test('singularity blooms with overshoot, hops organically, and yields to pointer', () => {
+  const pose = poseMake(),
+    [step, aim] = motion(pose)
+  step(0)
+  expect(pose[SEED_BLOOM]).toBeLessThan(0.25)
+  expect(pose[SEED_GLOW]).toBe(1)
+  expect(pose[SEED_OUTLINE]).toBe(0)
+
+  let max_bloom = 0
+  for (let i = 1; i <= 25; ++i) {
+    step(SINGULARITY / 25)
+    max_bloom = Math.max(max_bloom, pose[SEED_BLOOM])
+  }
+  expect(max_bloom).toBeGreaterThan(1)
+  expect(pose[SEED_BLOOM]).toBeCloseTo(1, 1)
+  expect(pose[SEED_GLOW]).toBeLessThan(0.05)
+
+  // Step past SEED_DRAFT to verify autonomous micro-hop and non-zero velocity stretch.
+  let max_vel = 0,
+    max_off = 0
+  for (let i = 0; i < 60; ++i) {
+    step(0.05)
+    max_vel = Math.max(max_vel, Math.hypot(pose[SEED_VEL_X], pose[SEED_VEL_Y]))
+    max_off = Math.max(max_off, Math.hypot(pose[SEED_OFF_X], pose[SEED_OFF_Y]))
+  }
+  expect(max_vel).toBeGreaterThan(0.5)
+  expect(max_off).toBeGreaterThan(0.12)
+
+  // Pointer hover smoothly yields autonomous offset to the user.
+  aim(0.2, 0, true, true, true)
+  for (let i = 0; i < 40; ++i) step(1 / 60)
+  expect(Math.hypot(pose[SEED_OFF_X], pose[SEED_OFF_Y])).toBeLessThan(0.02)
 })

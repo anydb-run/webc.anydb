@@ -1,4 +1,6 @@
-import { SCALE } from './mesh.js'
+import { SCALE, TRACE_MAX } from './mesh.js'
+import { SPAN } from './pose.js'
+import { PAPER_SPAN, PAPER_START, PAPER_STEP } from './timing.js'
 import {
   BLADE_COUNT,
   CORE_ID,
@@ -57,7 +59,7 @@ export default /* wgsl */ `
     xy = EXTENT * v;
     z = pose.height.x + 0.05;
   }
-  let stage = select(select(size, (pose.time - 0.98 - 0.17 * order) / 1.62, layer == 2u), 1., liquid);
+  let stage = select(select(size, (pose.time - ${PAPER_START} - ${PAPER_STEP} * order) / ${PAPER_SPAN}, layer == 2u), 1., liquid);
   let thickness = THICKNESS[part];
   let frame = contour(part, stage);
   var height = thickness * extrusion(frame);
@@ -74,7 +76,7 @@ export default /* wgsl */ `
   let side = rotate(vec2f(xy.x, z - depth), 0.16 * (1. - pose.ink) - pose.yaw * follow);
   let up = rotate(vec2f(xy.y, side.y), pose.pitch * follow - pose.tilt - 0.16 * pose.pressure);
   let zoom = mix(1., PLAN_SCALE, pose.ink);
-  let clip = vec4f(vec2f(side.x, up.x) * (zoom / halfSpan()), 0.5 - up.y / 128., 1.);
-  return Vertex(clip, xy, select(0., 1., model.z < 0), depth, layer, f32(model.w) / 32767., stage, blade);
+  let clip = vec4f(vec2f(side.x, up.x) * (zoom / halfSpan()), 0.5 - up.y / ${SPAN}., 1.);
+  return Vertex(clip, xy, select(0., 1., model.z < 0), depth, layer, f32(model.w) / ${TRACE_MAX}., stage, blade);
 }
 `

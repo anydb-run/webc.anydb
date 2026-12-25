@@ -1,8 +1,23 @@
 import { follow, ramp } from '../../../ext/webc/ease/_.js'
+import { draftTrack } from '../../../ext/webc/wgpu/draft.js'
 import seedBeat from './seedBeat.js'
+import seedLife from './seedLife.js'
 import seedSwing from './seedSwing.js'
-import { CORE, EXPAND } from './pose.js'
-import { BREATH, RELEASE, WAKE } from './timing.js'
+import {
+  CORE,
+  EXPAND,
+  SEED_BLOOM,
+  SEED_EXTRUDE,
+  SEED_FILL,
+  SEED_GLOW,
+  SEED_HATCH,
+  SEED_OFF_X,
+  SEED_OFF_Y,
+  SEED_OUTLINE,
+  SEED_VEL_X,
+  SEED_VEL_Y
+} from './pose.js'
+import { BREATH, RELEASE, SEED_DRAFT, SINGULARITY, WAKE } from './timing.js'
 
 const PERIOD = BREATH + 0.24,
   PRESS_TIME = 0.08
@@ -16,6 +31,7 @@ export default (pose) => {
     awake = false,
     speed = 0
   const [swing, steer, center] = seedSwing(pose),
+    [lifeStep, lifeReset] = seedLife(SEED_DRAFT + 0.12),
     settle = () => {
       awake = false
       target = 0
@@ -35,6 +51,7 @@ export default (pose) => {
       awake = false
       pose.fill(0, CORE)
       center()
+      lifeReset(first ? SEED_DRAFT + 0.12 : 2.6)
     },
     // A short tap still has a compression stroke. Release starts at the
     // current deflection, even in the middle of a breath or a long press.
@@ -61,6 +78,46 @@ export default (pose) => {
         free = (1 - press) * (1 - expand),
         moving = swing(dt, free * radius, charge * free)
       pose[EXPAND] = expand
+      if (first) {
+        const u = Math.min(
+            1,
+            Math.max(
+              (phase - SINGULARITY) / (SEED_DRAFT - SINGULARITY),
+              expand * 2
+            )
+          ),
+          [outline, hatch, extrude, fill] = draftTrack(
+            Math.max(0, u),
+            0.36,
+            0.28,
+            0.58,
+            0.48,
+            0.78,
+            0.66,
+            1
+          )
+        pose[SEED_OUTLINE] = outline
+        pose[SEED_HATCH] = hatch
+        pose[SEED_EXTRUDE] = extrude
+        pose[SEED_FILL] = fill
+      } else {
+        pose[SEED_OUTLINE] =
+          pose[SEED_HATCH] =
+          pose[SEED_EXTRUDE] =
+          pose[SEED_FILL] =
+            1
+      }
+      const alive =
+          (first ? ramp(phase, SINGULARITY, SEED_DRAFT * 0.85) : 1) *
+          (1 - charge) *
+          free,
+        [bloom, glow, ox, oy, vx, vy] = lifeStep(dt, first, phase, alive)
+      pose[SEED_BLOOM] = bloom
+      pose[SEED_GLOW] = glow
+      pose[SEED_OFF_X] = ox
+      pose[SEED_OFF_Y] = oy
+      pose[SEED_VEL_X] = vx
+      pose[SEED_VEL_Y] = vy
       if (
         first ||
         phase < BREATH ||

@@ -1,4 +1,5 @@
 import { BAND, ROTATE } from '../../../ext/webc/wgpu/wgsl.js'
+import { DRAFT_DISC, HATCH, SPACER } from '../../../ext/webc/wgpu/draft.js'
 import seedInk from './seedInk.js'
 import strip from './strip.js'
 import material from './material.js'
@@ -46,6 +47,9 @@ struct Pose {
   seed: vec4f,
   fold: vec4f,
   plane: vec4f,
+  seed_draft: vec4f,
+  seed_life: vec4f,
+  seed_vel: vec4f,
 }
 
 struct Vertex {
@@ -78,6 +82,7 @@ const INK = vec3f(0.08, 0.28, 0.65);
 const EXTENT = 46.;
 const PLAN_RADIUS = 34.;
 const PLAN_SCALE = 0.935;
+const ALPHA_EPS = 0.002;
 const THICKNESS = vec4f(3.2, 1.4, 0.48, 5.8);
 const HOLE = 7u;
 const CURSOR = 8u;
@@ -92,6 +97,9 @@ ${BAND}
 
 ${draft}
 ${forming}
+${HATCH}
+${SPACER}
+${DRAFT_DISC}
 ${seedInk}
 ${strip}
 ${flow}
