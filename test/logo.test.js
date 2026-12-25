@@ -33,7 +33,6 @@ import {
   SEED_EXTRUDE,
   SEED_FILL,
   SEED_BLOOM,
-  SEED_HOLLOW,
   TITLE_AGE,
   BLUR,
   DRAW,
@@ -611,18 +610,15 @@ test('3px dot grows axes, then pops into a hollow ring cleanly without wobble', 
     [step] = motion(pose)
   step(0)
   expect(pose[SEED_BLOOM]).toBe(0)
-  expect(pose[SEED_HOLLOW]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
-  // Mid-axes: progress has started while hollowing has not yet begun.
+  // Mid-axes: progress has started before outline/hatch begins.
   step(SINGULARITY * 0.32)
   expect(pose[SEED_BLOOM]).toBeGreaterThan(0.2)
   expect(pose[SEED_BLOOM]).toBeLessThan(0.4)
-  expect(pose[SEED_HOLLOW]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
   step(SINGULARITY * 0.68)
   expect(pose[SEED_BLOOM]).toBe(1)
-  expect(pose[SEED_HOLLOW]).toBe(1)
   expect(pose[SEED_OUTLINE]).toBe(1)
 })

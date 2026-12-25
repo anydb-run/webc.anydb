@@ -7,7 +7,6 @@ import {
   SEED_EXTRUDE,
   SEED_FILL,
   SEED_HATCH,
-  SEED_HOLLOW,
   SEED_OUTLINE
 } from './pose.js'
 import { BREATH, RELEASE, SEED_DRAFT, SINGULARITY, WAKE } from './timing.js'
@@ -63,10 +62,8 @@ export default (pose) => {
         : Math.min(1, phase / BREATH)
       seedBeat(pose, cycle, charge, press, birth)
       pose[EXPAND] = expand
-      const u = first ? clamp(phase / SINGULARITY) : 1
       // Store normalized opening progress; shader derives dot -> axes -> pop -> hollow.
-      pose[SEED_BLOOM] = u
-      pose[SEED_HOLLOW] = first ? ramp(u, 0.4, 0.76) : 1
+      pose[SEED_BLOOM] = first ? clamp(phase / SINGULARITY) : 1
       if (first) {
         if (phase < SINGULARITY && expand <= 0) {
           pose[SEED_OUTLINE] =
