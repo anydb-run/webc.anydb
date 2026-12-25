@@ -54,7 +54,8 @@ export const YAW = 0,
   // CPU-only elapsed time survives seed and assembly transitions.
   TITLE_AGE = 56,
   LOWER = 57,
+  IMPACT = LOWER + 1,
   SPAN = 128,
   FIELD = SPAN * 1.5,
   MARK = 64,
-  poseMake = () => new Float32Array(LOWER + 1)
+  poseMake = () => new Float32Array(IMPACT + 1)

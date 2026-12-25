@@ -2,6 +2,7 @@ import { $toggle, $un } from '../../../ext/webc/dom/_.js'
 import loop, { NEXT, SKIP, STOP } from '../../../ext/webc/wgpu/loop.js'
 import pointer from './pointer.js'
 import motion, { BUSY } from './motion.js'
+import callout from './callout.js'
 import { HOVER } from './pose.js'
 
 const ATTRACT = 'Attract',
@@ -21,6 +22,7 @@ export default (host, pose, draw, hide, connect) => {
     [locate, pointerStop, reset] = pointer(host, aim, press, activate, () =>
       wake()
     ),
+    [dimUpdate, dimStop] = callout(host),
     stateSet = (command, hover) => {
       if (interactive !== command) {
         interactive = command
@@ -39,6 +41,7 @@ export default (host, pose, draw, hide, connect) => {
         moving = step(dt, reduced)
       stateSet(action(), !!pose[HOVER])
       if (!draw(force, rect)) return SKIP
+      dimUpdate(pose, rect)
       if (!moving) return STOP
       return tracking ? NEXT : delay() || NEXT
     },
@@ -49,6 +52,7 @@ export default (host, pose, draw, hide, connect) => {
         host.disabled = !ready || is_reduced
         if (host.disabled) {
           hide?.()
+          dimStop()
           reset()
           stateSet(BUSY, false)
         }
@@ -56,5 +60,5 @@ export default (host, pose, draw, hide, connect) => {
       (gap) => step(gap)
     )
   wake = loopWake
-  return $un([pointerStop, loopStop])
+  return $un([pointerStop, dimStop, loopStop])
 }

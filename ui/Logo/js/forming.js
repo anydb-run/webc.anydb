@@ -1,8 +1,10 @@
 import {
   EXTRUSION,
   LIQUID_FILL,
-  MENISCUS
-} from '../../../ext/webc/wgpu/draft.js'
+  MENISCUS,
+  vec3
+} from '../../../ext/webc/wgpu/draft/_.js'
+import { LINE_RIB, LINE_WIRE_LOWER, LINE_WIRE_UPPER, RIM } from './const.js'
 import { PAPER_FLOW_START } from './timing.js'
 
 export default /* wgsl */ `
@@ -22,10 +24,10 @@ fn framework(v: Vertex, thickness: f32, aa: f32) -> f32 {
   let progress = smoothstep(0., 0.45, frame);
   let drawn = step(v.trace, progress) * smoothstep(0., 0.04, frame);
   let wall = smoothstep(0., 0.24, v.edge);
-  let lower = pen(thickness * extrusion(frame) - v.depth, 0.2, aa);
-  let upper = pen(v.depth, 0.22, aa);
+  let lower = pen(thickness * extrusion(frame) - v.depth, ${LINE_WIRE_LOWER}, aa);
+  let upper = pen(v.depth, ${LINE_WIRE_UPPER}, aa);
   let spacing = select(8., 12., v.layer == 3u);
-  let rib = pen((fract(v.trace * spacing + 0.5) - 0.5) * 6., 0.11, aa);
+  let rib = pen((fract(v.trace * spacing + 0.5) - 0.5) * 6., ${LINE_RIB}, aa);
   return drawn * wall * max(max(upper, 0.78 * lower), 0.68 * rib);
 }
 
@@ -59,6 +61,6 @@ fn injection(v: Vertex, solid: vec3f, thickness: f32, aa: f32) -> vec4f {
   let wave = meniscus(p, flow);
   let depth = v.depth / max(0.1, thickness);
   let front = flow * 27. - 2. + 0.52 * wave + depth * 0.78;
-  return liquidFill(solid, vec3f(0.28, 0.84, 1.), INK, wire, front - (radius - 11.9), flow, aa);
+  return liquidFill(solid, ${vec3(RIM)}, INK, wire, front - (radius - 11.9), flow, aa);
 }
 `

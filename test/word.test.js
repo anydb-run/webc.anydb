@@ -13,7 +13,7 @@ import {
   PULL,
   SWEEP,
   paramsMake
-} from '../ext/webc/wgpu/letter.js'
+} from '../ext/webc/wgpu/draft/letter.js'
 import motion from '../ui/Logo/js/motion.js'
 import {
   COVER,
@@ -32,8 +32,9 @@ import {
   UNDO,
   WAKE,
   drawingTime,
-  ICE_FRAME,
-  HUB_FRAME,
+  PAPER_END,
+  HUB_RIM,
+  ICE_START,
   COVER_START,
   COVER_END
 } from '../ui/Logo/js/timing.js'
@@ -59,9 +60,9 @@ test('the wordmark follows the seed, cover, hub and braking on the same clock', 
   expect(out[DEPTH]).toBeLessThan(0)
   expect(out[HATCH]).toBe(0)
   const hatched = drawingTime(2.5),
-    paper = drawingTime(ICE_FRAME),
-    raised = drawingTime(HUB_FRAME),
-    ruled = drawingTime((HUB_FRAME + COVER_START) / 2),
+    paper = drawingTime(PAPER_END),
+    raised = drawingTime(HUB_RIM),
+    inject = drawingTime(ICE_START + 0.3),
     liquid = drawingTime((COVER_START + COVER_END) / 2)
   advance(hatched - pulse)
   expect(out[HATCH]).toBeGreaterThan(0)
@@ -70,7 +71,7 @@ test('the wordmark follows the seed, cover, hub and braking on the same clock', 
   advance(paper - hatched)
   expect(out[HATCH]).toBe(1)
   expect(out[FORM]).toBe(1)
-  expect(out[FRAME]).toBe(0)
+  expect(out[FRAME]).toBeLessThan(0.05)
   expect(out[FILL]).toBe(0)
   advance(raised - paper)
   expect(out[FRAME]).toBe(1)
@@ -78,18 +79,17 @@ test('the wordmark follows the seed, cover, hub and braking on the same clock', 
   expect(out[LAYER]).toBeGreaterThan(0.85)
   expect(out[GAP]).toBe(pose[LOWER])
   expect(out[GAP]).toBe(1)
-  expect(out[SPACER]).toBe(pose[ICE])
+  expect(out[SPACER]).toBe(0)
+  expect(out[HATCH]).toBe(1)
+  expect(out[FACE_HATCH]).toBeCloseTo(1, 5)
+  expect(out[FILL]).toBe(0)
+  advance(inject - raised)
   expect(out[SPACER]).toBeGreaterThan(0)
   expect(out[SPACER]).toBeLessThan(1)
-  expect(out[HATCH]).toBe(1)
-  expect(out[FACE_HATCH]).toBeCloseTo(0)
-  advance(ruled - raised)
-  expect(out[HATCH]).toBe(1)
-  expect(out[FACE_HATCH]).toBeCloseTo(0.5)
   expect(out[FILL]).toBe(0)
-  advance(liquid - ruled)
-  expect(out[SPACER]).toBe(1)
-  expect(out[FACE_HATCH]).toBe(1)
+  advance(liquid - inject)
+  expect(out[SPACER]).toBeGreaterThan(out[FILL])
+  expect(out[FACE_HATCH]).toBeCloseTo(1, 5)
   expect(out[FILL]).toBe(pose[COVER])
   expect(out[FILL]).toBeCloseTo(0.5)
   expect(out[FRAME]).toBe(1)

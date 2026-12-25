@@ -6,12 +6,12 @@
     "prepare": "./init.js && webc hook install",
     "dev": "webc dev",
     "gen": "webc gen",
-    "link": "webc link",
+    "add": "webc add",
     "build": "webc site",
     "dist": "./dist.js",
     "preview": "webc site --preview",
     "tran": "i18n-site",
-    "check": "knip",
+    "check": "webc check",
     "icon:sync": "bun ./tool/iconSync.js"
   },
   "devDependencies": {

@@ -1,3 +1,5 @@
+import { textureMake } from '../../../ext/webc/wgpu/gpu.js'
+
 // The shadow radius is smallest when the mouse is away.
 export const SHADOW = 11.6,
   OUTER = 45,
@@ -39,21 +41,15 @@ export const rayTable = () => {
     return data
   },
   rayBind = (device) => {
-    const size = [WIDTH, HEIGHT],
-      texture = device.createTexture({
-        size,
-        format: 'rgba8unorm',
-        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST
-      })
-    device.queue.writeTexture(
-      { texture },
-      rayTable(),
-      { bytesPerRow: STRIDE },
-      size
-    )
-    return [
-      texture.createView(),
-      device.createSampler({ minFilter: LINEAR, magFilter: LINEAR }),
-      () => texture.destroy()
-    ]
+    const texture = textureMake(device, WIDTH, HEIGHT, rayTable())
+    try {
+      return [
+        texture.createView(),
+        device.createSampler({ minFilter: LINEAR, magFilter: LINEAR }),
+        () => texture.destroy()
+      ]
+    } catch (err) {
+      texture.destroy()
+      throw err
+    }
   }

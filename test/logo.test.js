@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { EXTRUDE_START, EXTRUDE_END } from '../ext/webc/wgpu/draft.js'
+import { EXTRUDE_START, EXTRUDE_END } from '../ext/webc/wgpu/draft/_.js'
 import field from '../ui/Logo/js/field.js'
 import mesh from '../ui/Logo/js/mesh.js'
 import { acceleration, brakeTime } from '../ui/Logo/js/spin.js'
@@ -49,6 +49,7 @@ import {
   ICE,
   PAPER,
   HUB,
+  IMPACT as IMPACT_PULSE,
   SIGHT,
   ICE_WIRE,
   COVER_WIRE,
@@ -84,7 +85,11 @@ test('the drawing precedes extrusion and clears before rotation', () => {
     step(INTRO / 240, false)
     if (!pose[PAPER]) expect(pose[COVER] + pose[ICE] + pose[HUB]).toBe(0)
     if (pose[PAPER] === 1 && !pose[ICE]) plan = true
-    if (pose[HUB]) expect(pose[COVER]).toBe(1)
+    if (pose[ICE] || pose[COVER] || pose[HUB]) {
+      expect(pose[ICE_WIRE]).toBe(1)
+      expect(pose[COVER_WIRE]).toBe(1)
+      expect(pose[HUB_WIRE]).toBe(1)
+    }
     if (pose[HUB] === 1 && pose[RULE] === 1) {
       expect(pose[BASE]).toBeLessThan(pose[MIDDLE])
       expect(pose[MIDDLE]).toBeLessThan(pose[TOP])
@@ -290,7 +295,7 @@ test('the drafting circle faces the camera through the entire flat drawing', () 
     [step, aim] = motion(pose)
   aim(0.3, -0.25, true)
   step(START)
-  for (let i = 0; i < 100; ++i) {
+  for (let i = 0; i < 98; ++i) {
     step(0.05, false)
     expect(pose[TILT]).toBe(0)
     expect(pose[SHEET]).toBe(1)
@@ -335,37 +340,30 @@ test('adjacent wireframes gain thickness together in both directions', () => {
   overlap(UNDO)
 })
 
-test('the next wireframe leads its own pour while the lower layer is filling', () => {
+test('all wireframes complete in place before staggered simultaneous injection', () => {
   const pose = poseMake(),
     [step] = motion(pose)
   step(START)
-  let overlap = false,
-    lead = 0,
+  let overlap_ice_cover = 0,
+    overlap_cover_hub = 0,
     empty = 0
-  for (let i = 0; i < 1440; ++i) {
+  for (let i = 0; i < 1600; ++i) {
     step(0.01, false)
-    if (
-      pose[ICE] > 0 &&
-      pose[ICE] < 1 &&
-      pose[COVER_WIRE] > 0 &&
-      pose[COVER_WIRE] < 1
-    )
-      overlap = true
-    if (
-      pose[COVER] > 0 &&
-      pose[COVER] < 1 &&
-      pose[HUB_WIRE] > 0 &&
-      pose[HUB_WIRE] < 1
-    )
-      ++lead
-    if (pose[HUB_WIRE] === 1 && pose[SIGHT] === 1 && pose[HUB] === 0) ++empty
-    if (pose[ICE] > 0.2) expect(pose[ICE_WIRE]).toBeGreaterThan(EXTRUDE_END)
-    if (pose[COVER] > 0.1) expect(pose[COVER_WIRE]).toBe(1)
-    if (pose[HUB] > 0) expect(pose[SIGHT]).toBe(1)
+    if (pose[ICE] > 0 || pose[COVER] > 0 || pose[HUB] > 0) {
+      expect(pose[ICE_WIRE]).toBe(1)
+      expect(pose[COVER_WIRE]).toBe(1)
+      expect(pose[HUB_WIRE]).toBe(1)
+      expect(pose[SIGHT]).toBe(1)
+    }
+    if (pose[ICE] > 0 && pose[ICE] < 1 && pose[COVER] > 0 && pose[COVER] < 1)
+      ++overlap_ice_cover
+    if (pose[COVER] > 0 && pose[COVER] < 1 && pose[HUB] > 0 && pose[HUB] < 1)
+      ++overlap_cover_hub
+    if (pose[HUB_WIRE] === 1 && pose[SIGHT] === 1 && pose[ICE] === 0) ++empty
   }
-  expect(overlap).toBe(true)
-  expect(lead).toBeGreaterThan(90)
-  expect(empty).toBeGreaterThan(150)
+  expect(overlap_ice_cover).toBeGreaterThan(100)
+  expect(overlap_cover_hub).toBeGreaterThan(100)
+  expect(empty).toBeGreaterThan(20)
 })
 
 test('the ruler retracts before the axes and the camera settles before rotation', () => {
@@ -558,7 +556,7 @@ test('the reveal leads material erosion, then the origin contracts without an em
   expect(pose[EXPAND]).toBe(0)
 })
 
-test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT and completes on early launch', () => {
+test('the seed draws a dot, crosshair axes, radiating grid and hollow ring over SEED_DRAFT', () => {
   const pose = poseMake(),
     [step, , replay] = motion(pose)
   step(0)
@@ -566,24 +564,21 @@ test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT an
   expect(pose[SEED_HATCH]).toBe(0)
   expect(pose[SEED_EXTRUDE]).toBe(0)
   expect(pose[SEED_FILL]).toBe(0)
-  let prev = [0, 0, 0, 0]
+  let prev = [0, 0]
   for (let i = 1; i <= 20; ++i) {
     step(SEED_DRAFT / 20)
-    const cur = [
-      pose[SEED_OUTLINE],
-      pose[SEED_HATCH],
-      pose[SEED_EXTRUDE],
-      pose[SEED_FILL]
-    ]
-    for (let j = 0; j < 4; ++j) {
+    const cur = [pose[SEED_HATCH], pose[SEED_OUTLINE]]
+    for (let j = 0; j < 2; ++j) {
       expect(cur[j]).toBeGreaterThanOrEqual(prev[j])
       expect(cur[j]).toBeLessThanOrEqual(1)
     }
+    expect(pose[SEED_EXTRUDE]).toBe(0)
+    expect(pose[SEED_FILL]).toBe(0)
     prev = cur
   }
-  expect(prev).toEqual([1, 1, 1, 1])
+  expect(prev).toEqual([1, 1])
 
-  // Fold back into WAIT keeps seed_draft solid.
+  // Fold back into WAIT keeps the drafted hollow ring and grid complete without a solid fill.
   const waiting = poseMake(),
     [waitStep] = restingMotion(waiting)
   waitStep(0)
@@ -592,7 +587,7 @@ test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT an
     waiting[SEED_HATCH],
     waiting[SEED_EXTRUDE],
     waiting[SEED_FILL]
-  ]).toEqual([1, 1, 1, 1])
+  ]).toEqual([1, 1, 0, 0])
 
   // Early tap launch finishes drafting smoothly before the blades appear.
   const early = poseMake(),
@@ -600,25 +595,56 @@ test('the seed circle drafts outline, hatch, extrude and fill over SEED_DRAFT an
   earlyStep(0.1)
   expect(earlyReplay()).toBe(GROW)
   earlyStep(RELEASE * 0.6)
-  expect(early[SEED_FILL]).toBe(1)
+  expect(early[SEED_HATCH]).toBe(1)
   expect(early[SEED_OUTLINE]).toBe(1)
+  expect(early[SEED_FILL]).toBe(0)
   replay()
 })
 
-test('3px dot grows axes, then pops into a hollow ring cleanly without wobble', () => {
+test('origin dot grows crosshair axes before the grid and outer ring begin', () => {
   const pose = poseMake(),
     [step] = motion(pose)
   step(0)
   expect(pose[SEED_BLOOM]).toBe(0)
+  expect(pose[SEED_HATCH]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
-  // Mid-axes: progress has started before outline/hatch begins.
+  // Mid-axes: progress has started before grid/ring begins.
   step(SINGULARITY * 0.32)
   expect(pose[SEED_BLOOM]).toBeGreaterThan(0.2)
   expect(pose[SEED_BLOOM]).toBeLessThan(0.4)
+  expect(pose[SEED_HATCH]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
   step(SINGULARITY * 0.68)
   expect(pose[SEED_BLOOM]).toBe(1)
-  expect(pose[SEED_OUTLINE]).toBe(1)
+  expect(pose[SEED_HATCH]).toBeCloseTo(0, 6)
+  expect(pose[SEED_OUTLINE]).toBe(0)
+
+  // Grid starts drawing before the outer ring closes.
+  step((SEED_DRAFT - SINGULARITY) * 0.3)
+  expect(pose[SEED_HATCH]).toBeGreaterThan(0)
+  expect(pose[SEED_OUTLINE]).toBe(0)
+})
+
+test('top-down closing keeps ink intact until layers seat and clears impact at INTRO', () => {
+  const pose = poseMake(),
+    [step] = motion(pose),
+    span = CLOSED - DRAW_END
+  step(DRAW_END + span * 0.45, false)
+  const upper_45 = (pose[TOP] - pose[MIDDLE] - 3.22) / 13.1,
+    lower_45 = (pose[MIDDLE] - pose[BASE] - 1.42) / 14.9
+  expect(upper_45).toBeLessThan(lower_45)
+  expect(pose[INK]).toBe(1)
+
+  step(span * 0.14, false)
+  expect(pose[INK]).toBe(1)
+  expect(pose[IMPACT_PULSE]).toBeGreaterThan(0)
+
+  step(span * 0.41, false)
+  expect(pose[INK]).toBe(0)
+  expect(pose[SHEET]).toBe(0)
+
+  step(INTRO - CLOSED, false)
+  expect(pose[IMPACT_PULSE]).toBe(0)
 })

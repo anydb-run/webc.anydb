@@ -6,6 +6,8 @@ import { HEIGHT, rayTable, WIDTH } from './js/ray.js'
 import render from './js/render.js'
 import {
   BRAKE,
+  CLOSED,
+  DRAW_END,
   INTRO,
   SEED_DRAFT,
   SINGULARITY,
@@ -54,6 +56,10 @@ export default {
     { name: 'extrude_wire', t: drawingTime((ICE_FRAME + COVER_START) / 2) },
     { name: 'liquid_fill', t: drawingTime((COVER_START + COVER_END) / 2) },
     { name: 'closing', t: START + 16.0 },
+    { name: 'closing_25', t: DRAW_END + (CLOSED - DRAW_END) * 0.25 },
+    { name: 'closing_55', t: DRAW_END + (CLOSED - DRAW_END) * 0.55 },
+    { name: 'closing_80', t: DRAW_END + (CLOSED - DRAW_END) * 0.8 },
+    { name: 'closing_95', t: DRAW_END + (CLOSED - DRAW_END) * 0.95 },
     { name: 'spin_vortex', t: INTRO + 5.5 },
     { name: 'blackhole_idle', t: INTRO + 13.0 },
     { name: 'blackhole_pointer', t: INTRO + 13.0, ptr: [0.25, -0.15] },

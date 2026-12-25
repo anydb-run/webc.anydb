@@ -1,4 +1,4 @@
-import { canvasSize } from '../../../ext/webc/wgpu/gpu.js'
+import { canvasSize, pixelScale } from '../../../ext/webc/wgpu/gpu.js'
 import targetMake from '../../../ext/webc/wgpu/target.js'
 import { DENSITY } from './mesh.js'
 import { FIELD, MARK, PIXEL, PULL, SPACING, SPAN } from './pose.js'
@@ -24,10 +24,15 @@ export default (device, context, format, pose) => {
         device,
         next,
         next,
-        Math.min(DENSITY, unit * Math.max(2, devicePixelRatio)),
+        Math.min(DENSITY, unit * pixelScale(2, Infinity)),
         64
       )
       return true
+    },
+    reset = () => {
+      drop()
+      span = SPAN
+      canvas.style.scale = ''
     }
   return [
     (encoder, screen, force, box) => {
@@ -36,6 +41,7 @@ export default (device, context, format, pose) => {
         return null
       return passBegin(encoder, screen)
     },
-    drop
+    drop,
+    reset
   ]
 }

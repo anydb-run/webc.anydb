@@ -12,7 +12,15 @@ import {
   spin,
   velocity
 } from './spin.js'
-import { INTRO, UNDO, WAKE, RELEASE, START, FOLD } from './timing.js'
+import {
+  INTRO,
+  UNDO,
+  WAKE,
+  RELEASE,
+  START,
+  FOLD,
+  TITLE_DRAW
+} from './timing.js'
 
 export const BUSY = 0,
   GROW = 1,
@@ -136,7 +144,7 @@ export default (pose) => {
         aim(0, 0, false)
         assemble(pose, INTRO)
       } else advance(dt)
-      title_age = reduced ? WAKE : Math.min(WAKE, title_age + dt)
+      title_age = reduced ? TITLE_DRAW : Math.min(TITLE_DRAW, title_age + dt)
       pose[TITLE_AGE] = title_age
       update(dt, reduced)
       return !reduced

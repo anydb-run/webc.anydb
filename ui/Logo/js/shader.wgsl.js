@@ -1,5 +1,15 @@
-import { BAND, ROTATE } from '../../../ext/webc/wgpu/wgsl.js'
-import { DRAFT_DISC, HATCH, SPACER } from '../../../ext/webc/wgpu/draft.js'
+import { BAND, ROTATE } from '../../../ext/webc/wgpu/draft/wgsl.js'
+import {
+  AXES,
+  CONTACT_SHADOW,
+  GRID,
+  HATCH,
+  PEN,
+  SEGMENT,
+  SPACER,
+  vec3
+} from '../../../ext/webc/wgpu/draft/_.js'
+import { INK, MARK_INK } from './const.js'
 import seedInk from './seedInk.js'
 import strip from './strip.js'
 import material from './material.js'
@@ -74,8 +84,8 @@ fn halfSpan() -> f32 {
   return select(${SPAN / 2}., ${FIELD / 2}., pose.pull > 0.);
 }
 
-const MARK_INK = vec3f(0.85, 0.96, 1.);
-const INK = vec3f(0.08, 0.28, 0.65);
+const MARK_INK = ${vec3(MARK_INK)};
+const INK = ${vec3(INK)};
 const EXTENT = 46.;
 const PLAN_RADIUS = 34.;
 const PLAN_SCALE = 0.935;
@@ -92,11 +102,15 @@ fn screen(p: vec2f, local: vec2f, z: f32, layer: u32, stage: f32) -> Vertex {
 ${ROTATE}
 ${BAND}
 
+${PEN}
+${SEGMENT}
+${AXES}
+${GRID}
 ${draft}
 ${forming}
 ${HATCH}
+${CONTACT_SHADOW}
 ${SPACER}
-${DRAFT_DISC}
 ${seedInk}
 ${strip}
 ${flow}

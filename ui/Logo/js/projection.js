@@ -1,3 +1,4 @@
+import { ASSEMBLY_YAW } from '../../../ext/webc/wgpu/draft/_.js'
 import { SCALE, TRACE_MAX } from './mesh.js'
 import { SPAN } from './pose.js'
 import { PAPER_SPAN, PAPER_START, PAPER_STEP } from './timing.js'
@@ -73,8 +74,8 @@ export default /* wgsl */ `
   }
   let depth = select(0., select(0.16, max(0.16, height), model.z == -2), model.z < 0);
   let follow = 1. - pose.sheet;
-  let side = rotate(vec2f(xy.x, z - depth), 0.16 * (1. - pose.ink) - pose.yaw * follow);
-  let up = rotate(vec2f(xy.y, side.y), pose.pitch * follow - pose.tilt - 0.16 * pose.pressure);
+  let side = rotate(vec2f(xy.x, z - depth), ${ASSEMBLY_YAW} * (1. - pose.ink) - pose.yaw * follow);
+  let up = rotate(vec2f(xy.y, side.y), pose.pitch * follow - pose.tilt - ${ASSEMBLY_YAW} * pose.pressure);
   let zoom = mix(1., PLAN_SCALE, pose.ink);
   let clip = vec4f(vec2f(side.x, up.x) * (zoom / halfSpan()), 0.5 - up.y / ${SPAN}., 1.);
   return Vertex(clip, xy, select(0., 1., model.z < 0), depth, layer, f32(model.w) / ${TRACE_MAX}., stage, blade);

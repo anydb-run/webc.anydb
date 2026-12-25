@@ -1,11 +1,23 @@
+import { vec3 } from '../../../ext/webc/wgpu/draft/_.js'
+import {
+  BLADE_BOT,
+  BLADE_TOP,
+  COBALT_BOT,
+  COBALT_TOP,
+  DOT_RADIUS,
+  HATCH_WEIGHT,
+  HUB_BOT,
+  HUB_LIQUID,
+  HUB_TOP,
+  HUB_WALL,
+  LINE_AXIS,
+  PAPER,
+  SPACER_TINT,
+  WALL_TINT
+} from './const.js'
 import { HATCH_CUT } from './timing.js'
 
 export default /* wgsl */ `
-fn lineWidth(d: f32, width: f32, aa: f32) -> f32 {
-  let w = max(0.001, aa);
-  return 1. - smoothstep(width - w * 0.5, width + w * 0.5, abs(d));
-}
-
 @fragment fn flatFragment(v: FlatVertex) -> @location(0) vec4f {
   let aa = max(0.06, 0.65 * fwidth(v.local.x));
   if (v.layer == 4u) { return seedInk(v.local, aa); }
@@ -27,52 +39,56 @@ fn lineWidth(d: f32, width: f32, aa: f32) -> f32 {
   if (v.layer == 6u) { return vortex(p, r) * (1. - pose.lens); }
   if (v.layer == 4u) {
     let paper = elevation(p, pixel);
-    let center = (1. - smoothstep(0.82 - pixel, 0.82 + pixel, r)) * (1. - pose.rise) * (1. - pose.fold.w * pose.wire.z);
+    let center = (1. - smoothstep(${DOT_RADIUS} - pixel, ${DOT_RADIUS} + pixel, r)) * (1. - pose.rise) * (1. - pose.fold.w * pose.wire.z);
     return vec4f(INK, 1.) * max(paper, center);
   }
   if (v.layer == 5u) { return vec4f(INK, 1.) * plan(p, r, pixel); }
 
   // The colour field stays fixed in the studio as the plates turn through it.
   let t = saturate(0.5 + (p.x - p.y) / 82.);
-  let blue = mix(vec3f(0.035, 0.69, 0.98), vec3f(0.12, 0.29, 0.89), t);
-  let cobalt = mix(vec3f(0.12, 0.49, 0.97), vec3f(0.04, 0.18, 0.61), t);
+  let blue = mix(${vec3(BLADE_TOP)}, ${vec3(BLADE_BOT)}, t);
+  let cobalt = mix(${vec3(COBALT_TOP)}, ${vec3(COBALT_BOT)}, t);
   let rim = v.edge * v.edge;
   var guide = 0.;
   var face = mix(blue, cobalt, 0.76 * pose.open);
-  var wall = face * vec3f(0.52, 0.62, 0.78);
+  var wall = face * ${vec3(WALL_TINT)};
   // The drawing distinguishes cut surfaces, solid faces and the section below.
+  let gap_upper = clamp((pose.height.x - pose.height.y - 3.22) / 13.1, 0., 1.);
+  let gap_lower = clamp((pose.height.y - pose.height.z - 1.42) / 14.9, 0., 1.);
   if (v.layer == 1u) {
-    let tint = vec3f(0.1, 0.46, 1.);
-    face = mix(wall, spacerColor(tint, t, 0.), pose.ink);
+    let tint = ${vec3(SPACER_TINT)};
+    let ao = mix(1., contactShadow(gap_upper, 0.34), smoothstep(0., 0.35, pose.size.x));
+    face = mix(wall, spacerColor(tint, t, 0.) * ao, pose.ink);
     wall = mix(wall, spacerColor(tint, t, 1.), pose.ink);
   } else if (v.layer == 2u) {
     let n = hatchNormal(v.blade % 2u == 1u);
     let hatch = dot(p, n) / pose.spacing;
     let aa = (abs(dot(n, dx)) + abs(dot(n, dy))) / pose.spacing;
-    var stroke = hatchLine(hatch, aa, 0.09);
+    var stroke = hatchLine(hatch, aa, ${HATCH_WEIGHT});
     if (pose.fold.w > 0.) {
       // Neighbouring hatch lines retract in order, along their tangents.
       let row = floor(hatch) * pose.spacing;
       let along = dot(p, vec2f(n.y, -n.x));
       stroke *= smoothstep(-pixel, pixel, (pose.time - ${HATCH_CUT}) * 115. - row - 0.53 * along);
     }
-    let paper = mix(vec3f(0.93, 0.97, 1.), INK, stroke * 0.84);
+    let ao = mix(1., contactShadow(gap_lower, 0.38), smoothstep(0., 0.35, pose.size.y));
+    let paper = mix(${vec3(PAPER)}, INK, stroke * 0.84) * ao;
     face = mix(wall, paper, pose.ink);
     wall = mix(wall, INK, pose.ink);
   } else if (v.layer == 3u) {
-    let disc = mix(vec3f(0.22, 0.59, 1.), vec3f(0.035, 0.22, 0.72), saturate(0.5 - p.y / 18.));
-    let axis = max(lineWidth(p.x, 0.145, abs(dx.x) + abs(dy.x)), lineWidth(p.y, 0.145, abs(dx.y) + abs(dy.y)));
-    let hubAa = (abs(dot(p, dx)) + abs(dot(p, dy))) / max(r, 0.0001);
-    let hub = lineWidth(r - 7.2, 0.105, hubAa);
+    let disc = mix(${vec3(HUB_TOP)}, ${vec3(HUB_BOT)}, saturate(0.5 - p.y / 18.));
+    let axis = max(pen(p.x, ${LINE_AXIS}, max(0.001, (abs(dx.x) + abs(dy.x)) * 0.5)), pen(p.y, ${LINE_AXIS}, max(0.001, (abs(dx.y) + abs(dy.y)) * 0.5)));
+    let hubAa = max(0.001, (abs(dot(p, dx)) + abs(dot(p, dy))) / max(r, 0.0001) * 0.5);
+    let hub = pen(r - 7.2, 0.105, hubAa);
     let reach = pose.wire.z * mix(2.6, 1.55, smoothstep(0.6, 1., pose.size.w));
     let crosshair = axis * pose.wire.z * (1. - smoothstep(reach - 0.18, reach + 0.18, r));
     let mark = crosshair + 0.64 * hub * smoothstep(0.34, 0.88, pose.wire.w);
     guide = mark;
     if (v.stage < 1. && pose.fold.w == 0.) { return hubWire(v, mark, pixel); }
     face = mix(disc, MARK_INK, pose.hub * step(1., pose.size.w) * mark);
-    wall = vec3f(0.04, 0.18, 0.53);
+    wall = ${vec3(HUB_WALL)};
     let liquid = (1. - pose.fold.w) * (1. - smoothstep(0.78, 1., pose.size.w));
-    face = mix(face, vec3f(0.11, 0.72, 1.), liquid * (0.26 + 0.7 * rim));
+    face = mix(face, ${vec3(HUB_LIQUID)}, liquid * (0.26 + 0.7 * rim));
     let collapse = 1. - smoothstep(0., 0.82, pose.lens);
     face *= collapse;
     wall *= collapse;

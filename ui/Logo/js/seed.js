@@ -64,15 +64,12 @@ export default (pose) => {
       pose[EXPAND] = expand
       // Store normalized opening progress; shader derives dot -> axes -> pop -> hollow.
       pose[SEED_BLOOM] = first ? clamp(phase / SINGULARITY) : 1
+      pose[SEED_EXTRUDE] = pose[SEED_FILL] = 0
       if (first) {
         if (phase < SINGULARITY && expand <= 0) {
-          pose[SEED_OUTLINE] =
-            pose[SEED_HATCH] =
-            pose[SEED_EXTRUDE] =
-            pose[SEED_FILL] =
-              0
+          pose[SEED_OUTLINE] = pose[SEED_HATCH] = 0
         } else {
-          // Outline is already snapped into place by the singularity pop.
+          // Draw radiating grid lines one by one, then close the outer ring clockwise.
           const d = Math.min(
             1,
             Math.max(
@@ -80,17 +77,11 @@ export default (pose) => {
               expand * 2
             )
           )
-          pose[SEED_OUTLINE] = 1
-          pose[SEED_HATCH] = progress(d, 0, 0.42)
-          pose[SEED_EXTRUDE] = ramp(d, 0.28, 0.68)
-          pose[SEED_FILL] = progress(d, 0.52, 1)
+          pose[SEED_HATCH] = progress(d, 0, 0.72)
+          pose[SEED_OUTLINE] = progress(d, 0.42, 1)
         }
       } else {
-        pose[SEED_OUTLINE] =
-          pose[SEED_HATCH] =
-          pose[SEED_EXTRUDE] =
-          pose[SEED_FILL] =
-            1
+        pose[SEED_OUTLINE] = pose[SEED_HATCH] = 1
       }
       if (
         first ||

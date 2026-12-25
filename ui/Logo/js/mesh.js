@@ -1,4 +1,4 @@
-import join from '../../../ext/webc/wgpu/strip.js'
+import join from '../../../ext/webc/wgpu/geo/strip.js'
 import { STRIDE } from '../../../ext/webc/wgpu/gpu.js'
 import { TURN } from '../../../ext/webc/ease/_.js'
 import { QUAD } from './layer.js'

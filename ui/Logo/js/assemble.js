@@ -1,9 +1,14 @@
 import { progress, ramp } from '../../../ext/webc/ease/_.js'
+import { stackPress } from '../../../ext/webc/wgpu/draft/stack.js'
+import {
+  TILT_BASE,
+  TILT_SETTLE,
+  TILT_SPAN
+} from '../../../ext/webc/wgpu/draft/_.js'
 import {
   PAPER_START,
   PAPER_END,
   RISE_END,
-  TILT_BASE,
   ICE_FRAME,
   ICE_RIM,
   COVER_FRAME,
@@ -32,6 +37,7 @@ import {
   COVER_WIRE,
   ICE_WIRE,
   HUB_WIRE,
+  IMPACT,
   SIGHT,
   DRAW,
   HEIGHT,
@@ -52,8 +58,8 @@ import {
   TOP
 } from './pose.js'
 
-export const stackSet = (pose, rise, lower, upper, cap, drop) => {
-  const base = -2.24 - 16 * rise * drop,
+export const stackSet = (pose, rise, lower, upper, cap, drop, impact = 0) => {
+  const base = -2.24 - 16 * rise * drop - 1.3 * impact,
     middle = base + 1.42 + 14.9 * lower,
     top = middle + 3.22 + 13.1 * upper
   pose[LOWER] = lower
@@ -76,22 +82,39 @@ export default (pose, elapsed) => {
         ? JOIN * progress(elapsed, START, DRAW_END)
         : JOIN + (PLAN - JOIN) * finish,
     rise = ramp(age, PAPER_END, RISE_END),
-    close = ramp(finish, 0, 1),
-    lift = 1 - close,
     paper = ramp(age, PAPER_START, PAPER_END),
     // An upper frame starts rising before the lower liquid reaches its rim.
     ice = progress(age, ICE_FRAME, ICE_RIM),
     blue = progress(age, COVER_FRAME, COVER_RIM),
     disc = progress(age, HUB_FRAME, HUB_RIM),
-    // Fix the foundation before raising the other layers along the bore.
-    lower = ramp(lift, 0.41, 0.99) * ramp(ice, 0, 0.74),
-    upper = ramp(lift, 0.27, 0.91) * ramp(blue, 0, 0.78),
-    cap = ramp(lift, 0.04, 0.72) * ramp(disc, 0, 0.87),
-    settle = 1 - ramp(elapsed, CLOSED - 0.9, INTRO)
-  pose[SPIN] = ASSEMBLY_ANGLE * lift
-  pose[TILT] = rise * (TILT_BASE + 0.85 * ramp(lift, 0.02, 0.9) + 0.04 * settle)
-  stackSet(pose, rise, lower, upper, cap, ramp(lift, 0.3, 0.98))
-  pose[INK] = ramp(lift, 0.42, 0.9)
+    over = Math.max(0, elapsed - DRAW_END) / (CLOSED - DRAW_END),
+    [c_lower, c_upper, c_cap, raw_impact] = stackPress(
+      over,
+      0.04,
+      0.54,
+      0.28,
+      0.8,
+      0.42,
+      0.94,
+      2.2,
+      24,
+      42
+    ),
+    impact = raw_impact * (1 - ramp(elapsed, INTRO - 0.3, INTRO)) || 0,
+    // Top-down press: cover lands on spacer first, then both press onto the base.
+    lower = c_lower * ramp(ice, 0, 0.74),
+    upper = c_upper * ramp(blue, 0, 0.78),
+    cap = c_cap * ramp(disc, 0, 0.87),
+    settle = 1 - ramp(elapsed, CLOSED - 0.9, INTRO),
+    tilt_lift = 1 - ramp(finish, 0.32, 0.98)
+  pose[IMPACT] = impact
+  pose[SPIN] = ASSEMBLY_ANGLE * (1 - ramp(finish, 0.15, 0.95))
+  pose[TILT] =
+    rise * (TILT_BASE + TILT_SPAN * tilt_lift + TILT_SETTLE * settle) +
+    0.032 * impact
+  stackSet(pose, rise, lower, upper, cap, c_lower, impact)
+  // Keep underlying layers and plan circle intact until the upper stack covers them.
+  pose[INK] = 1 - ramp(finish, 0.72, 0.96)
   pose[ICE_WIRE] = ice
   pose[COVER_WIRE] = blue
   pose[HUB_WIRE] = disc
@@ -101,6 +124,6 @@ export default (pose, elapsed) => {
   pose[PAPER] = paper
   pose[HUB] = ramp(age, HUB_START, HUB_END)
   pose[DRAW] = age
-  pose[RULE] = ramp(age, 3.1, 6.04) * (1 - ramp(finish, 0.05, 0.52))
-  pose[SHEET] = 1 - ramp(finish, 0.26, 0.86)
+  pose[RULE] = ramp(age, 3.1, HUB_RIM) * (1 - ramp(finish, 0.05, 0.52))
+  pose[SHEET] = 1 - ramp(finish, 0.36, 0.94)
 }

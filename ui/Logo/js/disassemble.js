@@ -1,5 +1,6 @@
 import { stackSet } from './assemble.js'
 import { progress, ramp, TURN } from '../../../ext/webc/ease/_.js'
+import { TILT_BACK, TILT_BASE } from '../../../ext/webc/wgpu/draft/_.js'
 import {
   ASSEMBLY_ANGLE,
   HATCH_CUT,
@@ -7,8 +8,7 @@ import {
   JOIN,
   PAPER_END,
   PAPER_START,
-  RISE_END,
-  TILT_BASE
+  RISE_END
 } from './timing.js'
 import {
   SPIN,
@@ -23,6 +23,7 @@ import {
   HUB,
   PAPER,
   DRAW,
+  IMPACT,
   RULE,
   SHEET,
   REVEAL
@@ -38,11 +39,12 @@ export default (pose, time, stop) => {
     align = ramp(time, 0.14, 1.88),
     rise = 1 - ramp(time, 2.78, RISE_END),
     lift = ramp(time, 0.4, 2.08) * rise,
+    remain = ICE_FRAME - PAPER_START,
     age =
       JOIN -
       (JOIN - ICE_FRAME) * ramp(time, 2.95, 4.2) -
-      0.9 * progress(time, 4.2, 5.18) -
-      1.28 * progress(time, 5.18, 6.56) -
+      remain * 0.41 * progress(time, 4.2, 5.18) -
+      remain * 0.59 * progress(time, 5.18, 6.56) -
       PAPER_START * ramp(time, 6.56, 7.38)
   stackSet(
     pose,
@@ -53,7 +55,8 @@ export default (pose, time, stop) => {
     ramp(time, 0.45, 2.12)
   )
   pose[SPIN] = ASSEMBLY_ANGLE - shortest * (1 - align)
-  pose[TILT] = (TILT_BASE + 0.89 * align) * rise
+  pose[IMPACT] = 0
+  pose[TILT] = (TILT_BASE + TILT_BACK * align) * rise
   pose[SHEET] = ramp(time, 0.18, 1.28)
   pose[RULE] = ramp(time, 0.44, 2.14) * (1 - ramp(time, HATCH_CUT, 3.35))
   pose[INK] = ramp(time, 0.82, 1.92)
