@@ -1,6 +1,6 @@
 import { stackSet } from './assemble.js'
 import { progress, ramp, TURN } from '../../../ext/webc/ease/_.js'
-import { TILT_BACK, TILT_BASE } from '../../../ext/webc/wgpu/draft/_.js'
+import { TILT_BACK, TILT_BASE } from './const.js'
 import {
   ASSEMBLY_ANGLE,
   HATCH_CUT,

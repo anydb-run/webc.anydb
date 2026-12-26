@@ -1,10 +1,6 @@
 import { progress, ramp } from '../../../ext/webc/ease/_.js'
 import { stackPress } from '../../../ext/webc/wgpu/draft/stack.js'
-import {
-  TILT_BASE,
-  TILT_SETTLE,
-  TILT_SPAN
-} from '../../../ext/webc/wgpu/draft/_.js'
+import { TILT_BASE, TILT_SETTLE, TILT_SPAN } from './const.js'
 import {
   PAPER_START,
   PAPER_END,

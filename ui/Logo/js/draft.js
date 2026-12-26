@@ -89,7 +89,7 @@ fn elevation(p: vec2f, aa: f32) -> f32 {
 
 fn plan(p: vec2f, r: f32, aa: f32) -> f32 {
   if (abs(r - PLAN_RADIUS) > 2. && abs(r - ${HUB_RADIUS}.) > 1.) { return 0.; }
-  let turn = fract(0.25 - atan2(p.y, p.x) / TAU);
+  let turn = clockTurn(p, 0.25);
   let arc = step(turn, smoothstep(0.43, 1.58, pose.time) * pose.ink) * step(0.43, pose.time);
   let inner = step(turn, smoothstep(0.87, 1.65, pose.time) * pose.ink) * step(0.87, pose.time);
   let dash = step(0.44, fract(turn * 92.));

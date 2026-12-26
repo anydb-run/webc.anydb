@@ -1,4 +1,9 @@
-import { BAND, ROTATE } from '../../../ext/webc/wgpu/draft/wgsl.js'
+import {
+  BAND,
+  CLOCK_ARC,
+  ROTATE,
+  TAU
+} from '../../../ext/webc/wgpu/draft/wgsl.js'
 import {
   AXES,
   CONTACT_SHADOW,
@@ -56,7 +61,6 @@ struct Pose {
   bounds: vec4f,
   seed: vec4f,
   fold: vec4f,
-  seed_draft: vec4f,
 }
 
 struct Vertex {
@@ -99,6 +103,8 @@ fn screen(p: vec2f, local: vec2f, z: f32, layer: u32, stage: f32) -> Vertex {
   return Vertex(vec4f(p / halfSpan(), z, 1.), local, 0., 0., layer, 0., stage, 0u);
 }
 
+${TAU}
+${CLOCK_ARC}
 ${ROTATE}
 ${BAND}
 

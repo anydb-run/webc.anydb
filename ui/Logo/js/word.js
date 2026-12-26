@@ -1,5 +1,5 @@
 import { progress } from '../../../ext/webc/ease/_.js'
-import { TITLE_DRAW, HUB_FRAME, HUB_RIM, PAPER_END } from './timing.js'
+import { TITLE_DRAW, PAPER_END } from './timing.js'
 import assembly, { stack } from '../../../ext/webc/Word3d/js/assembly.js'
 import {
   DENSITY,
@@ -52,10 +52,9 @@ export default (out, pose) => {
   out[SWEEP] = seed ? pose[WAVE] : cover
   out[ENERGY] = seed ? 0.28 * free : 0.68
   out[DENSITY] = lens
-  // Complete all wireframes and face hatching before slow staggered injection.
+  // Complete all wireframes before slow staggered injection.
   const paper = progress(pose[DRAW], HATCH_START, PAPER_END),
-    face = progress(pose[DRAW], HUB_FRAME, HUB_RIM),
     frame = pose[COVER_WIRE]
   stack(out, pose[LOWER], pose[ICE], spread, frame, cover)
-  return assembly(out, age / TITLE_DRAW, paper, face)
+  return assembly(out, age / TITLE_DRAW, paper)
 }

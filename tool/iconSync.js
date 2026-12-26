@@ -17,7 +17,7 @@ const LOGO_WHITE_PATH = join(SRC_DIR, 'logo_white.svg'),
   BADGE_MIN_PATH = join(MINIFY_DIR, 'badge_site.svg'),
   DEFAULT_MSG =
     'style(icon): 同步网站图标、组织头像与徽标 / sync site icons, org avatars and badge',
-  LOGO_BLOCK_RE = /(<!-- logo:start -->\n)([\s\S]*?)(\n\s*<!-- logo:end -->)/,
+  LOGO_BLOCK_RE = /(<g class="logo-spin">)[\s\S]*?(<\/g><g id="wordmark")/,
   runChecked = (cmd_li, label) => {
     const [code, out, err] = cmdOut(cmd_li, SITE_ROOT)
     if (code !== 0) {
@@ -41,8 +41,7 @@ export const badgeIconSync = async () => {
       match = badge_src.match(LOGO_BLOCK_RE)
     if (!match) {
       throw new Error(
-        'missing <!-- logo:start --> / <!-- logo:end --> markers in ' +
-          BADGE_SRC_PATH
+        'missing <g class="logo-spin"> logo block in ' + BADGE_SRC_PATH
       )
     }
     const inner_line_li = extractSvgBody(logo_white)
@@ -50,10 +49,10 @@ export const badgeIconSync = async () => {
         .map((line) => (line ? '    ' + line : ''))
         .join('\n'),
       group_block =
-        '  <g transform="translate(14 9) scale(0.15625)">\n' +
+        '<g id="logo" transform="translate(14 9) scale(0.15625)">\n' +
         inner_line_li +
         '\n  </g>',
-      next_src = badge_src.replace(LOGO_BLOCK_RE, '$1' + group_block + '$3'),
+      next_src = badge_src.replace(LOGO_BLOCK_RE, '$1' + group_block + '$2'),
       changed = next_src !== badge_src
     if (changed) write(BADGE_SRC_PATH, next_src)
     return changed

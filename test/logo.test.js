@@ -29,9 +29,6 @@ import {
   EXPAND,
   REVEAL,
   SEED_OUTLINE,
-  SEED_HATCH,
-  SEED_EXTRUDE,
-  SEED_FILL,
   SEED_BLOOM,
   TITLE_AGE,
   BLUR,
@@ -556,38 +553,26 @@ test('the reveal leads material erosion, then the origin contracts without an em
   expect(pose[EXPAND]).toBe(0)
 })
 
-test('the seed draws a dot, crosshair axes, radiating grid and hollow ring over SEED_DRAFT', () => {
+test('the seed draws a dot, crosshair axes and hollow ring over SEED_DRAFT', () => {
   const pose = poseMake(),
     [step, , replay] = motion(pose)
   step(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
-  expect(pose[SEED_HATCH]).toBe(0)
-  expect(pose[SEED_EXTRUDE]).toBe(0)
-  expect(pose[SEED_FILL]).toBe(0)
-  let prev = [0, 0]
+  let prev = 0
   for (let i = 1; i <= 20; ++i) {
     step(SEED_DRAFT / 20)
-    const cur = [pose[SEED_HATCH], pose[SEED_OUTLINE]]
-    for (let j = 0; j < 2; ++j) {
-      expect(cur[j]).toBeGreaterThanOrEqual(prev[j])
-      expect(cur[j]).toBeLessThanOrEqual(1)
-    }
-    expect(pose[SEED_EXTRUDE]).toBe(0)
-    expect(pose[SEED_FILL]).toBe(0)
+    const cur = pose[SEED_OUTLINE]
+    expect(cur).toBeGreaterThanOrEqual(prev)
+    expect(cur).toBeLessThanOrEqual(1)
     prev = cur
   }
-  expect(prev).toEqual([1, 1])
+  expect(prev).toBe(1)
 
-  // Fold back into WAIT keeps the drafted hollow ring and grid complete without a solid fill.
+  // Fold back into WAIT keeps the drafted hollow ring complete without a solid fill.
   const waiting = poseMake(),
     [waitStep] = restingMotion(waiting)
   waitStep(0)
-  expect([
-    waiting[SEED_OUTLINE],
-    waiting[SEED_HATCH],
-    waiting[SEED_EXTRUDE],
-    waiting[SEED_FILL]
-  ]).toEqual([1, 1, 0, 0])
+  expect(waiting[SEED_OUTLINE]).toBe(1)
 
   // Early tap launch finishes drafting smoothly before the blades appear.
   const early = poseMake(),
@@ -595,35 +580,29 @@ test('the seed draws a dot, crosshair axes, radiating grid and hollow ring over 
   earlyStep(0.1)
   expect(earlyReplay()).toBe(GROW)
   earlyStep(RELEASE * 0.6)
-  expect(early[SEED_HATCH]).toBe(1)
   expect(early[SEED_OUTLINE]).toBe(1)
-  expect(early[SEED_FILL]).toBe(0)
   replay()
 })
 
-test('origin dot grows crosshair axes before the grid and outer ring begin', () => {
+test('origin dot grows crosshair axes before the outer ring begins', () => {
   const pose = poseMake(),
     [step] = motion(pose)
   step(0)
   expect(pose[SEED_BLOOM]).toBe(0)
-  expect(pose[SEED_HATCH]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
-  // Mid-axes: progress has started before grid/ring begins.
+  // Mid-axes: progress has started before ring begins.
   step(SINGULARITY * 0.32)
   expect(pose[SEED_BLOOM]).toBeGreaterThan(0.2)
   expect(pose[SEED_BLOOM]).toBeLessThan(0.4)
-  expect(pose[SEED_HATCH]).toBe(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
   step(SINGULARITY * 0.68)
   expect(pose[SEED_BLOOM]).toBe(1)
-  expect(pose[SEED_HATCH]).toBeCloseTo(0, 6)
   expect(pose[SEED_OUTLINE]).toBe(0)
 
-  // Grid starts drawing before the outer ring closes.
+  // Ring remains closed until its stagger threshold begins.
   step((SEED_DRAFT - SINGULARITY) * 0.3)
-  expect(pose[SEED_HATCH]).toBeGreaterThan(0)
   expect(pose[SEED_OUTLINE]).toBe(0)
 })
 

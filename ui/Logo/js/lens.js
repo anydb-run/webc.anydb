@@ -4,7 +4,6 @@ export default /* wgsl */ `
 @group(0) @binding(1) var geodesic: texture_2d<f32>;
 @group(0) @binding(2) var linearFilter: sampler;
 
-const TAU = 6.28318530718;
 const SHADOW = ${SHADOW};
 const CORE = vec4f(0.004, 0.012, 0.046, 1.);
 

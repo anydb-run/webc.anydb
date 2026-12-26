@@ -1,4 +1,4 @@
-import { textureMake } from '../../../ext/webc/wgpu/gpu.js'
+import { linearSampler, textureMake } from '../../../ext/webc/wgpu/gpu.js'
 
 // The shadow radius is smallest when the mouse is away.
 export const SHADOW = 11.6,
@@ -9,8 +9,7 @@ export const SHADOW = 11.6,
 
 const STEP = Math.PI / (WIDTH - 1),
   STEP_SQUARED = STEP * STEP,
-  STRIDE = WIDTH * 4,
-  LINEAR = 'linear'
+  STRIDE = WIDTH * 4
 
 // Each contiguous row is one ray. RG stores u(phi), BA stores u(phi + pi).
 // The two half orbits share the sample at pi. Escaped rays stay zero.
@@ -45,7 +44,7 @@ export const rayTable = () => {
     try {
       return [
         texture.createView(),
-        device.createSampler({ minFilter: LINEAR, magFilter: LINEAR }),
+        linearSampler(device),
         () => texture.destroy()
       ]
     } catch (err) {

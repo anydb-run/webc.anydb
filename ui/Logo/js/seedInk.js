@@ -23,7 +23,6 @@ fn seedScale() -> f32 {
 fn seedInk(p: vec2f, aa: f32) -> vec4f {
   let t = pose.fold.x;
   let u = mix(pose.fold.y, 1., t);
-  let draft = pose.seed_draft;
   let small = seedScale();
   let r = length(p);
   let dot_r = mix(1.5 * pose.pixel, ${DOT_RADIUS}, t);
@@ -44,8 +43,8 @@ fn seedInk(p: vec2f, aa: f32) -> vec4f {
   // Clockwise hollow outer ring (no solid disc fill).
   let edge = r - radius;
   let w_ring = mix(${LINE_RIM} * 1.12 * small, ${LINE_RIM}, t);
-  let turn = fract(0.25 - atan2(p.y, p.x) / 6.2831853);
-  let ring_p = mix(draft.x, 1., t);
+  let turn = clockTurn(p, 0.25);
+  let ring_p = mix(pose.fold.z, 1., t);
   let rim = pen(edge, w_ring, aa) * step(turn, ring_p) * smoothstep(0., 0.04, ring_p);
 
   var colour = INK;

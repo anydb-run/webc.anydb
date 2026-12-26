@@ -1,14 +1,6 @@
 import { clamp, follow, progress, ramp } from '../../../ext/webc/ease/_.js'
 import seedBeat from './seedBeat.js'
-import {
-  CORE,
-  EXPAND,
-  SEED_BLOOM,
-  SEED_EXTRUDE,
-  SEED_FILL,
-  SEED_HATCH,
-  SEED_OUTLINE
-} from './pose.js'
+import { CORE, EXPAND, SEED_BLOOM, SEED_OUTLINE } from './pose.js'
 import { BREATH, RELEASE, SEED_DRAFT, SINGULARITY, WAKE } from './timing.js'
 
 const PERIOD = BREATH + 0.24,
@@ -64,12 +56,11 @@ export default (pose) => {
       pose[EXPAND] = expand
       // Store normalized opening progress; shader derives dot -> axes -> pop -> hollow.
       pose[SEED_BLOOM] = first ? clamp(phase / SINGULARITY) : 1
-      pose[SEED_EXTRUDE] = pose[SEED_FILL] = 0
       if (first) {
         if (phase < SINGULARITY && expand <= 0) {
-          pose[SEED_OUTLINE] = pose[SEED_HATCH] = 0
+          pose[SEED_OUTLINE] = 0
         } else {
-          // Draw radiating grid lines one by one, then close the outer ring clockwise.
+          // Close the outer ring clockwise after the singularity opening.
           const d = Math.min(
             1,
             Math.max(
@@ -77,11 +68,10 @@ export default (pose) => {
               expand * 2
             )
           )
-          pose[SEED_HATCH] = progress(d, 0, 0.72)
           pose[SEED_OUTLINE] = progress(d, 0.42, 1)
         }
       } else {
-        pose[SEED_OUTLINE] = pose[SEED_HATCH] = 1
+        pose[SEED_OUTLINE] = 1
       }
       if (
         first ||

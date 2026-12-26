@@ -36,18 +36,6 @@ export default {
     { name: 'seed_axes', t: SINGULARITY * 0.32 },
     { name: 'seed_expand', t: SINGULARITY * 0.62 },
     { name: 'seed_hollow', t: SINGULARITY * 0.96 },
-    {
-      name: 'seed_hatch',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.28
-    },
-    {
-      name: 'seed_extrude',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.52
-    },
-    {
-      name: 'seed_liquid',
-      t: SINGULARITY + (SEED_DRAFT - SINGULARITY) * 0.78
-    },
     { name: 'seed', t: SEED_DRAFT },
     { name: 'seed_in', t: WAKE / 4 },
     { name: 'seed_wave', t: WAKE / 3 },

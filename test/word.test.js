@@ -8,7 +8,6 @@ import {
   GAP,
   FILL,
   HATCH,
-  FACE_HATCH,
   FORM,
   PULL,
   SWEEP,
@@ -81,7 +80,6 @@ test('the wordmark follows the seed, cover, hub and braking on the same clock', 
   expect(out[GAP]).toBe(1)
   expect(out[SPACER]).toBe(0)
   expect(out[HATCH]).toBe(1)
-  expect(out[FACE_HATCH]).toBeCloseTo(1, 5)
   expect(out[FILL]).toBe(0)
   advance(inject - raised)
   expect(out[SPACER]).toBeGreaterThan(0)
@@ -89,7 +87,6 @@ test('the wordmark follows the seed, cover, hub and braking on the same clock', 
   expect(out[FILL]).toBe(0)
   advance(liquid - inject)
   expect(out[SPACER]).toBeGreaterThan(out[FILL])
-  expect(out[FACE_HATCH]).toBeCloseTo(1, 5)
   expect(out[FILL]).toBe(pose[COVER])
   expect(out[FILL]).toBeCloseTo(0.5)
   expect(out[FRAME]).toBe(1)

@@ -49,4 +49,9 @@ export const INK = [0.086, 0.314, 0.761], // #1650c2
   LINE_WIRE_LOWER = 0.155,
   LINE_RIB = 0.11,
   HATCH_WEIGHT = 0.095,
+  // Assembly tilt keyframes specific to the AnyDB 3D mark.
+  TILT_BASE = 0.24,
+  TILT_SPAN = 0.85,
+  TILT_SETTLE = 0.04,
+  TILT_BACK = +(TILT_SPAN + TILT_SETTLE).toFixed(4),
   WORD_THEME = /*#__PURE__*/ wordTheme(INK, PAPER, RIM, SPACER_TINT)
