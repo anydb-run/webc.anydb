@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Tudo nasce do Uno, flui no Uno, volta ao Uno
+home: Início
+nav_doc: Documento
+blog: Blog
+rss: Assinatura RSS
+all_tag: Tudo
+back_blog: Voltar ao blog
+about: Sobre
+menu: Menu
+toc: Índice
+logo_replay: Pare de girar e recolha o ícone AnyDB
+logo_start: Expanda o ícone AnyDB
+search_placeholder: Pesquisar em documentos, blogs, páginas…
+search_more: Mostrar mais linhas (+$[count])
+search_less: Recolher
+search_summary: Artigos: $[articles] · Linhas correspondentes: $[lines]
+search_rules: Dicas de pesquisa · Experimente um exemplo
+search_auto: Pesquisa inteligente
+search_auto_hint: As palavras são separadas conforme os espaços e o idioma. Primeiro as frases contínuas, depois as palavras na mesma linha.
+search_exact: Frase exata
+search_exact_hint: Use aspas duplas para incluir espaços e pontuação na correspondência.
+search_exclude: Excluir palavra
+search_exclude_hint: Coloque um sinal de menos antes da palavra para ignorar as linhas que a contêm.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

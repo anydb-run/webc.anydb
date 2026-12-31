@@ -1,0 +1,27 @@
+title: AnyDB
+brief: كلّ شيء من الواحد، يجري في الواحد، ويعود إلى الواحد
+home: الرئيسية
+nav_doc: وثيقة
+blog: المدونة
+rss: اشتراك RSS
+all_tag: الكل
+back_blog: العودة إلى المدونة
+about: حول
+menu: القائمة
+toc: المحتويات
+logo_replay: إيقاف الدوران وطيّ أيقونة AnyDB
+logo_start: توسيع أيقونة AnyDB
+search_placeholder: البحث في المستندات والمدونات والصفحات…
+search_more: عرض المزيد من الأسطر المطابقة (+$[count])
+search_less: طي
+search_summary: المقالات: $[articles] · الأسطر المطابقة: $[lines]
+search_rules: نصائح البحث · جرّب مثالًا
+search_auto: بحث ذكي
+search_auto_hint: تُقسّم الكلمات حسب المسافات واللغة. تظهر العبارات المتصلة أولًا ثم الكلمات في السطر نفسه.
+search_exact: عبارة مطابقة
+search_exact_hint: ضع العبارة بين علامتي اقتباس لمطابقتها مع المسافات وعلامات الترقيم.
+search_exclude: استبعاد كلمة
+search_exclude_hint: ضع إشارة ناقص قبل الكلمة لتخطي الأسطر التي تحتوي عليها.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

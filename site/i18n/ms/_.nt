@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Semua bermula dari Satu, bergerak dalam Satu, kembali ke Satu
+home: Laman utama
+nav_doc: Dokumen
+blog: Blog
+rss: Langganan RSS
+all_tag: Semua
+back_blog: Kembali ke senarai blog
+about: Tentang
+menu: Menu
+toc: Isi kandungan
+logo_replay: Hentikan putaran dan lipat ikon AnyDB
+logo_start: Kembangkan ikon AnyDB
+search_placeholder: Cari dokumen, blog, halaman…
+search_more: Tunjukkan baris lain (+$[count])
+search_less: Runtuhkan
+search_summary: Artikel: $[articles] · Baris sepadan: $[lines]
+search_rules: Petua carian · Cuba contoh
+search_auto: Carian pintar
+search_auto_hint: Perkataan dipisahkan mengikut ruang dan bahasa. Frasa berturutan diutamakan, diikuti perkataan pada baris yang sama.
+search_exact: Frasa tepat
+search_exact_hint: Gunakan tanda petik berganda untuk memadankan frasa termasuk ruang dan tanda baca.
+search_exclude: Kecualikan perkataan
+search_exclude_hint: Letakkan tanda tolak sebelum perkataan untuk melangkau baris yang mengandunginya.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

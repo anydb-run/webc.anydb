@@ -1,0 +1,27 @@
+title: AnyDB
+brief: 万物本于一，行于一，归于一
+home: 首页
+nav_doc: 文档
+blog: 博客
+rss: RSS 订阅
+all_tag: 全部
+back_blog: 返回博客列表
+about: 关于
+menu: 菜单
+toc: 目录
+logo_replay: 停止旋转并收起 AnyDB 图标
+logo_start: 展开 AnyDB 图标
+search_placeholder: 搜索文档、博客、页面…
+search_more: 等 $[count] 行
+search_less: 收起
+search_summary: $[articles] 篇文章 · $[lines] 行匹配
+search_rules: 搜索用法 · 点击示例试搜
+search_auto: 智能匹配
+search_auto_hint: 按空格和语言分词，连续匹配优先，其次看同一行。
+search_exact: 精确匹配
+search_exact_hint: 用双引号保留完整短语，空格和标点也参与匹配。
+search_exclude: 排除关键词
+search_exclude_hint: 在词前加减号，跳过包含该词的行。
+search_example: 对象 存储
+search_literal: 对象存储
+search_without: 存储 -S3

@@ -1,0 +1,29 @@
+{
+  "name": "@anydb/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "webc hook install",
+    "dev": "webc dev",
+    "gen": "webc gen",
+    "add": "webc add",
+    "build": "webc site",
+    "preview": "webc site --preview",
+    "tran": "webc tran",
+    "test": "bun test",
+    "check": "webc check",
+    "icon:sync": "bun ./tool/iconSync.js"
+  },
+  "devDependencies": {
+    "@1-/read": "^0.1.1",
+    "@3-/write": "^0.1.2",
+    "@i18n.site/s3up": "^0.1.6",
+    "@webc.site/3d": "link:../webc/pkg/3d",
+    "@webc.site/cli": "link:../webc/pkg/cli",
+    "@webc.site/s3": "link:../webc/pkg/s3",
+    "@webc.site/site": "link:../webc/pkg/site",
+    "knip": "^6.59.0",
+    "sharp": "^0.35.6",
+    "svgo": "^4.1.0"
+  }
+}

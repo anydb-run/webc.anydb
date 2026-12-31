@@ -1,0 +1,6 @@
+-
+  dir:
+    - ./ui/**/i18n
+    - ./site/i18n
+    - ./site/doc
+  from: zh

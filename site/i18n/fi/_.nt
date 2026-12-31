@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Kaikki kumpuaa yhdestä, kulkee yhtenä, palaa yhteen
+home: Etusivu
+nav_doc: Dokumentti
+blog: Blogi
+rss: RSS-syöte
+all_tag: Kaikki
+back_blog: Takaisin blogiin
+about: Tietoja
+menu: Valikko
+toc: Sisällysluettelo
+logo_replay: Pysäytä pyöriminen ja kutista AnyDB-kuvake
+logo_start: Laajenna AnyDB-kuvake
+search_placeholder: Hae dokumentteja, blogeja, sivuja…
+search_more: Näytä lisää rivejä (+$[count])
+search_less: Sulje
+search_summary: Artikkeleita: $[articles] · Vastaavia rivejä: $[lines]
+search_rules: Hakuvinkit · Kokeile esimerkkiä
+search_auto: Älykäs haku
+search_auto_hint: Sanat erotellaan välilyöntien ja kielen mukaan. Peräkkäiset osumat näytetään ensin, sitten samalla rivillä olevat sanat.
+search_exact: Tarkka ilmaus
+search_exact_hint: Hae koko ilmausta välilyönteineen ja välimerkkeineen lainausmerkeillä.
+search_exclude: Ohita sana
+search_exclude_hint: Lisää sanan eteen miinusmerkki, niin sen sisältävät rivit ohitetaan.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

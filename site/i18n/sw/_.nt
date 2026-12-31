@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Yote huanzia Moja, huenda katika Moja, hurudi kwa Moja
+home: Mwanzo
+nav_doc: Hati
+blog: Blogu
+rss: Usajili wa RSS
+all_tag: Zote
+back_blog: Rudi kwenye blogu
+about: Kuhusu
+menu: Menyu
+toc: Orodha ya maudhui
+logo_replay: Simamisha mzunguko na ukunje aikoni ya AnyDB
+logo_start: Panua aikoni ya AnyDB
+search_placeholder: Tafuta nyaraka, blogu, ukurasa…
+search_more: Onyesha mistari zaidi (+$[count])
+search_less: Kunja
+search_summary: Makala: $[articles] · Mistari inayolingana: $[lines]
+search_rules: Vidokezo vya utafutaji · Jaribu mfano
+search_auto: Utafutaji mahiri
+search_auto_hint: Maneno hugawanywa kwa nafasi na lugha. Maneno yanayofuatana huonyeshwa kwanza, kisha yaliyo kwenye mstari mmoja.
+search_exact: Kifungu halisi
+search_exact_hint: Tumia alama mbili za kunukuu ili kulinganisha kifungu pamoja na nafasi na alama za uakifishaji.
+search_exclude: Ondoa neno
+search_exclude_hint: Weka alama ya kutoa kabla ya neno ili kuruka mistari iliyo na neno hilo.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

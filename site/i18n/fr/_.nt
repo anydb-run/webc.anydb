@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Tout naît de l'Un, vit en l'Un, retourne à l'Un
+home: Accueil
+nav_doc: Document
+blog: Blog
+rss: Flux RSS
+all_tag: Tout
+back_blog: Retour au blog
+about: À propos
+menu: Menu
+toc: Sommaire
+logo_replay: Arrêter la rotation et replier l'icône AnyDB
+logo_start: Déplier l'icône AnyDB
+search_placeholder: Rechercher dans les documents, les blogs, les pages…
+search_more: Voir plus de lignes (+$[count])
+search_less: Réduire
+search_summary: Articles : $[articles] · Lignes correspondantes : $[lines]
+search_rules: Astuces de recherche · Essayez un exemple
+search_auto: Recherche intelligente
+search_auto_hint: Les mots sont séparés selon les espaces et la langue. Les expressions continues passent avant les mots sur une même ligne.
+search_exact: Expression exacte
+search_exact_hint: Entre guillemets doubles, les espaces et la ponctuation sont conservés.
+search_exclude: Exclure un mot
+search_exclude_hint: Ajoutez un signe moins devant un mot pour ignorer les lignes qui le contiennent.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

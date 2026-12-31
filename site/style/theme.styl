@@ -1,0 +1,10 @@
+// Keep WebC background and neutrals; override only AnyDB.run brand accent blues
+:root
+  --c-main #2563eb
+  --bg-main #2563eb
+
+// Keep the introductory banner and the opening paragraphs in the same viewport.
+@media (max-width 760px)
+  .DocSide + .DocMain article.Md>p:first-child>a[href="https://anydb.run"]>picture>img
+    width min(100%, 300px, 38svh)
+    margin-inline auto

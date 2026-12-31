@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Tutto nasce dall'Uno, scorre nell'Uno, torna all'Uno
+home: Home
+nav_doc: Documento
+blog: Blog
+rss: Feed RSS
+all_tag: Tutto
+back_blog: Torna al blog
+about: Informazioni
+menu: Menu
+toc: Indice
+logo_replay: Ferma la rotazione e comprimi l’icona di AnyDB
+logo_start: Espandi l’icona di AnyDB
+search_placeholder: Cerca in documenti, blog, pagine…
+search_more: Mostra altre righe (+$[count])
+search_less: Comprimi
+search_summary: Articoli: $[articles] · Righe corrispondenti: $[lines]
+search_rules: Suggerimenti · Prova un esempio
+search_auto: Ricerca intelligente
+search_auto_hint: Le parole vengono separate in base agli spazi e alla lingua. Prima le frasi consecutive, poi le parole sulla stessa riga.
+search_exact: Frase esatta
+search_exact_hint: Usa le virgolette doppie per includere anche spazi e punteggiatura.
+search_exclude: Escludi una parola
+search_exclude_hint: Aggiungi un segno meno prima della parola per saltare le righe che la contengono.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

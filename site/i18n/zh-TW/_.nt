@@ -1,0 +1,27 @@
+title: AnyDB
+brief: 萬物本於一，行於一，歸於一
+home: 首頁
+nav_doc: 文檔
+blog: 部落格
+rss: RSS 訂閱
+all_tag: 全部
+back_blog: 返回部落格列表
+about: 關於
+menu: 選單
+toc: 目錄
+logo_replay: 停止旋轉並收起 AnyDB 圖示
+logo_start: 展開 AnyDB 圖示
+search_placeholder: 搜尋文件、部落格、頁面…
+search_more: 等 $[count] 行
+search_less: 收合
+search_summary: $[articles] 篇文章 · $[lines] 行符合
+search_rules: 搜尋用法 · 點選範例試搜
+search_auto: 智慧比對
+search_auto_hint: 依空格和語言自動斷詞，優先顯示連續符合的內容，再顯示同一行的結果。
+search_exact: 精確比對
+search_exact_hint: 用雙引號保留完整詞組，包含空格和標點。
+search_exclude: 排除關鍵字
+search_exclude_hint: 在詞前加減號，略過含有該詞的行。
+search_example: 物件 儲存
+search_literal: 物件儲存
+search_without: 儲存 -S3

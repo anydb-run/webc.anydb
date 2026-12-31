@@ -1,0 +1,16 @@
+// Keep the particle field inside the viewport on narrow desktops.
+.SiteMain:has(>.HomePage)
+  overflow-x clip
+
+.HomePage>.Hero
+  --hero-aspect 46.264 / 14.046
+  --hero-inset 0.075
+  --hero-ink #1650c2
+  --hero-edge #103d9f
+  // Keep the drafting ruler inside the article card on desktop and clear of A on mobile.
+  --hero-mark-scale 0.78
+  --hero-mark-max 240px
+  --hero-mark-shift -14px
+  --hero-mob-gap 32px
+  --hero-mob-ratio 0.94
+  --hero-mob-mark-y -3px

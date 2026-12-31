@@ -1,0 +1,27 @@
+title: AnyDB
+brief: Alles wortelt in het Ene, beweegt in het Ene, keert terug tot het Ene
+home: Home
+nav_doc: document
+blog: Blog
+rss: RSS-abonnement
+all_tag: Alles
+back_blog: Terug naar het blog
+about: Over
+menu: Menu
+toc: Inhoudsopgave
+logo_replay: Stop de rotatie en vouw het AnyDB-pictogram in
+logo_start: Vouw het AnyDB-pictogram uit
+search_placeholder: Zoek in documenten, blogs, pagina's…
+search_more: Meer regels tonen (+$[count])
+search_less: Inklappen
+search_summary: Artikelen: $[articles] · Overeenkomende regels: $[lines]
+search_rules: Zoektips · Probeer een voorbeeld
+search_auto: Slim zoeken
+search_auto_hint: Woorden worden gesplitst op basis van spaties en taal. Eerst komen aaneengesloten woorden, daarna woorden op dezelfde regel.
+search_exact: Exacte woordgroep
+search_exact_hint: Gebruik dubbele aanhalingstekens om ook spaties en leestekens te behouden.
+search_exclude: Woord uitsluiten
+search_exclude_hint: Zet een minteken voor een woord om regels met dat woord over te slaan.
+search_example: AnyDB S3
+search_literal: AnyDB
+search_without: S3 -API

@@ -1,0 +1,7 @@
+- const [, , , , text, nav_li] = c
+- const doc = nav_li.find((n) => n[0] === 'nav_doc')
+- const blog = nav_li.find((n) => n[0] === 'blog')
+- const action_li = [doc && [doc[1], text.nav_doc || 'Docs'], blog && [blog[1], text.blog || 'Blog']].filter(Boolean)
+include _hero.pug
+  button.HomeLogo.Stage3d.HeroMark(type="button" disabled aria-label=text.logo_replay data-start=text.logo_start)
+    canvas
